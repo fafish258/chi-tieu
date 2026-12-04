@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Sổ Chi Tiêu</title>
 
-    <!-- PWA & Mobile Home Screen Meta Tags -->
+    <!-- PWA & iPhone Standalone Meta Tags -->
     <meta name="theme-color" content="#09090b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,398 +14,827 @@
     <link id="pwa-manifest" rel="manifest" href="">
     <link id="apple-touch-icon" rel="apple-touch-icon" href="">
 
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                    },
-                    colors: {
-                        bg: '#09090b',
-                        surface: '#141417',
-                        surfaceHover: '#1c1c21',
-                        borderSubtle: '#27272a',
-                    }
-                }
-            }
-        }
-    </script>
-
+    <!-- 100% Self-Contained Offline CSS (Zero External CDN Dependencies) -->
     <style>
-        /* Custom minimalist dark mode styles & mobile app polish */
         :root {
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --bg: #09090b;
+            --surface: #141417;
+            --surface-2: #1c1c21;
+            --zinc-950: #09090b;
+            --zinc-900: #18181b;
+            --zinc-800: #27272a;
+            --zinc-700: #3f3f46;
+            --zinc-600: #52525b;
+            --zinc-500: #71717a;
+            --zinc-400: #a1a1aa;
+            --zinc-300: #d4d4d8;
+            --zinc-200: #e4e4e7;
+            --zinc-100: #f4f4f5;
+            --emerald-500: #10b981;
+            --emerald-400: #34d399;
+            --emerald-300: #6ee7b7;
+            --rose-500: #f43f5e;
+            --rose-400: #fb7185;
+            --rose-300: #fda4af;
+            --amber-400: #fbbf24;
+            --sky-400: #38bdf8;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
-            background-color: #09090b;
+            background-color: var(--bg);
             color: #fafafa;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
             overscroll-behavior-y: none;
         }
 
-        /* Hide scrollbars cleanly */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        button, input {
+            font-family: inherit;
+            color: inherit;
+            background: none;
+            border: none;
+            outline: none;
         }
 
-        /* Bottom Sheet & Modal Transitions */
+        button {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="date"] {
+            color-scheme: dark;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .hidden { display: none !important; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* App Layout */
+        .app-shell {
+            max-width: 28rem;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            position: relative;
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(9, 9, 11, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--zinc-900);
+            padding: calc(var(--safe-top) + 12px) 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 16px 16px calc(var(--safe-bottom) + 108px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 30;
+            background: rgba(9, 9, 11, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--zinc-900);
+        }
+
+        .bottom-nav-inner {
+            max-width: 28rem;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 8px 6px calc(var(--safe-bottom) + 10px);
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 4px;
+            border-radius: 12px;
+            color: var(--zinc-500);
+            transition: color 0.15s ease;
+            position: relative;
+        }
+
+        .nav-btn.active {
+            color: #ffffff;
+        }
+
+        .nav-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .nav-btn span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: 3px;
+            right: calc(50% - 16px);
+            min-width: 15px;
+            height: 15px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: var(--sky-400);
+            color: #09090b;
+            font-size: 9px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Floating Action Button */
+        .fab-btn {
+            position: fixed;
+            bottom: calc(var(--safe-bottom) + 84px);
+            right: max(16px, calc(50% - 224px + 16px));
+            z-index: 35;
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            background: #ffffff;
+            color: #09090b;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease;
+        }
+
+        /* Cards & Containers */
+        .card {
+            background: var(--surface);
+            border: 1px solid rgba(39, 39, 42, 0.65);
+            border-radius: 22px;
+            padding: 16px;
+        }
+
+        .card-hero {
+            background: linear-gradient(180deg, #18181c 0%, var(--surface) 100%);
+            border: 1px solid rgba(39, 39, 42, 0.85);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-savings {
+            background: linear-gradient(145deg, rgba(6, 78, 59, 0.32) 0%, var(--surface) 65%);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 24px;
+            padding: 16px;
+        }
+
+        .sub-box {
+            background: rgba(9, 9, 11, 0.65);
+            border-radius: 16px;
+            padding: 10px 12px;
+        }
+
+        /* Buttons & Pills */
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #09090b;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .btn-secondary {
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: var(--zinc-900);
+            border: 1px solid var(--zinc-800);
+            color: var(--zinc-200);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .chip {
+            flex-shrink: 0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            background: var(--surface);
+            border: 1px solid var(--zinc-800);
+            color: var(--zinc-400);
+        }
+
+        .chip.active {
+            background: #ffffff;
+            border-color: #ffffff;
+            color: #09090b;
+            font-weight: 600;
+        }
+
+        .segment-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 4px;
+            background: var(--zinc-900);
+            border-radius: 16px;
+        }
+
+        .segment-btn {
+            padding: 8px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--zinc-500);
+        }
+
+        .segment-btn.active {
+            background: var(--zinc-800);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Progress Bars */
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: var(--zinc-900);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Inputs */
+        .input-box {
+            display: flex;
+            align-items: center;
+            background: var(--zinc-900);
+            border: 1px solid var(--zinc-800);
+            border-radius: 16px;
+            padding: 12px 14px;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--zinc-500);
+        }
+
+        .input-field {
+            width: 100%;
+            background: var(--zinc-900);
+            border: 1px solid var(--zinc-800);
+            border-radius: 14px;
+            padding: 11px 13px;
+            font-size: 14px;
+            color: #ffffff;
+        }
+
+        .input-field:focus {
+            border-color: var(--zinc-500);
+        }
+
+        /* Bottom Sheet Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+        }
+
         .sheet-backdrop {
-            transition: opacity 0.25s ease;
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            transition: opacity 0.22s ease;
         }
+
+        .sheet-backdrop.show {
+            opacity: 1;
+        }
+
         .sheet-panel {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 28rem;
+            margin: 0 auto;
+            background: var(--surface);
+            border-top: 1px solid var(--zinc-800);
+            border-radius: 26px 26px 0 0;
+            padding: 16px 20px calc(var(--safe-bottom) + 26px);
+            max-height: 92vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Subtle tabular numbers for currency alignment */
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
+        .sheet-panel.show {
+            transform: translateY(0);
         }
 
-        /* Safe area padding helpers */
-        .pt-safe {
-            padding-top: calc(var(--safe-top) + 12px);
+        .sheet-handle {
+            width: 38px;
+            height: 4px;
+            background: var(--zinc-700);
+            border-radius: 999px;
+            margin: 0 auto 14px;
         }
-        .pb-safe-nav {
-            padding-bottom: calc(var(--safe-bottom) + 10px);
+
+        /* Center Dialog & Toast */
+        .dialog-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
         }
-        .pb-content {
-            padding-bottom: calc(var(--safe-bottom) + 104px);
+
+        .dialog-card {
+            position: relative;
+            width: 100%;
+            max-width: 20rem;
+            background: var(--surface);
+            border: 1px solid var(--zinc-800);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
         }
+
+        .toast {
+            position: fixed;
+            top: calc(var(--safe-top) + 64px);
+            left: 50%;
+            transform: translate(-50%, -8px);
+            z-index: 70;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .toast-inner {
+            padding: 10px 16px;
+            border-radius: 14px;
+            background: var(--zinc-800);
+            border: 1px solid var(--zinc-700);
+            font-size: 12px;
+            font-weight: 500;
+            color: #ffffff;
+            white-space: nowrap;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Utility Flex / Grid Helpers */
+        .flex { display: flex; }
+        .flex-1 { flex: 1; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .items-end { align-items: flex-end; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-1 { gap: 4px; }
+        .gap-1-5 { gap: 6px; }
+        .gap-2 { gap: 8px; }
+        .gap-2-5 { gap: 10px; }
+        .gap-3 { gap: 12px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .w-full { width: 100%; }
+        .shrink-0 { flex-shrink: 0; }
+        .min-w-0 { min-width: 0; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 4px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 12px; }
+        .mb-1 { margin-bottom: 4px; }
+        .mb-1-5 { margin-bottom: 6px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-5 { margin-bottom: 20px; }
     </style>
 </head>
-<body class="min-h-screen bg-bg text-zinc-100 antialiased selection:bg-zinc-700 selection:text-white">
+<body>
 
-    <!-- Main Mobile Container -->
-    <div id="app" class="max-w-md mx-auto min-h-screen relative flex flex-col bg-bg">
-
-        <!-- Top Header -->
-        <header class="sticky top-0 z-30 bg-bg/85 backdrop-blur-md border-b border-zinc-900 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
+    <div id="app" class="app-shell">
+        <!-- Sticky Top Header -->
+        <header class="app-header">
             <div class="min-w-0">
-                <div class="flex items-center gap-1.5 mb-0.5">
-                    <button onclick="changeViewingMonth(-1)" class="w-6 h-6 rounded-lg bg-surface border border-zinc-800/80 flex items-center justify-center text-zinc-400 hover:text-white active:scale-90 transition" aria-label="Tháng trước">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <div class="flex items-center gap-1-5 mb-1">
+                    <button onclick="changeViewingMonth(-1)" style="width:24px;height:24px;border-radius:8px;background:var(--surface);border:1px solid var(--zinc-800);display:flex;align-items:center;justify-content:center;color:var(--zinc-400);" aria-label="Tháng trước">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     </button>
-                    <p id="header-month-label" class="text-xs font-semibold text-zinc-300 uppercase tracking-wider px-1 tabular-nums">Tháng --/----</p>
-                    <button onclick="changeViewingMonth(1)" class="w-6 h-6 rounded-lg bg-surface border border-zinc-800/80 flex items-center justify-center text-zinc-400 hover:text-white active:scale-90 transition" aria-label="Tháng sau">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    <p id="header-month-label" class="tabular-nums" style="font-size:12px;font-weight:600;color:var(--zinc-300);text-transform:uppercase;letter-spacing:0.04em;padding:0 4px;">Tháng --/----</p>
+                    <button onclick="changeViewingMonth(1)" style="width:24px;height:24px;border-radius:8px;background:var(--surface);border:1px solid var(--zinc-800);display:flex;align-items:center;justify-content:center;color:var(--zinc-400);" aria-label="Tháng sau">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                     </button>
-                    <button id="btn-back-active-month" onclick="resetViewingMonth()" class="hidden ml-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-medium text-emerald-300 active:scale-95 transition">
+                    <button id="btn-back-active-month" onclick="resetViewingMonth()" class="hidden" style="margin-left:4px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.35);font-size:10px;font-weight:600;color:var(--emerald-300);">
                         Hiện tại
                     </button>
                 </div>
-                <h1 id="header-title" class="text-lg font-semibold tracking-tight text-white">Tổng quan</h1>
+                <h1 id="header-title" style="font-size:18px;font-weight:700;letter-spacing:-0.01em;color:#fff;">Tổng quan</h1>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <!-- Settings & Backup -->
-                <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-surface border border-zinc-800/80 text-zinc-300 hover:text-white active:scale-95 transition" aria-label="Cài đặt và Sao lưu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </svg>
-                </button>
-            </div>
+
+            <button onclick="openSettingsModal()" style="padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--zinc-800);color:var(--zinc-300);" aria-label="Cài đặt và Sao lưu">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </button>
         </header>
 
         <!-- Dynamic Tab Content -->
-        <main id="main-content" class="flex-1 px-4 pt-4 pb-content space-y-4">
-            <!-- Rendered by JS -->
-        </main>
+        <main id="main-content" class="main-content"></main>
 
         <!-- Floating Action Button (+) -->
-        <button id="fab-add" onclick="openAddTxModal()" class="fixed right-4 bottom-24 z-40 w-14 h-14 rounded-2xl bg-white text-zinc-950 shadow-[0_8px_30px_rgba(255,255,255,0.18)] flex items-center justify-center active:scale-90 transition-transform" style="right: max(1rem, calc(50% - 224px + 1rem));" aria-label="Thêm giao dịch mới">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <button id="fab-add" onclick="handleFabClick()" class="fab-btn" aria-label="Thêm mới">
+            <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
             </svg>
         </button>
 
-        <!-- Bottom Navigation Bar -->
-        <nav class="fixed bottom-0 left-0 right-0 z-30 bg-bg/95 backdrop-blur-lg border-t border-zinc-900">
-            <div class="max-w-md mx-auto grid grid-cols-4 px-2 pt-2 pb-safe-nav">
-                <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+        <!-- Bottom Navigation Bar (4 Tabs) -->
+        <nav class="bottom-nav">
+            <div class="bottom-nav-inner">
+                <button onclick="switchTab('home')" data-tab="home" class="nav-btn active">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                     </svg>
-                    <span class="text-[11px] font-medium">Tổng quan</span>
+                    <span>Tổng quan</span>
                 </button>
-                <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
                     </svg>
-                    <span class="text-[11px] font-medium">Kế hoạch</span>
+                    <span>Kế hoạch</span>
                 </button>
-                <button onclick="switchTab('debts')" data-tab="debts" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                <button onclick="switchTab('loans')" data-tab="loans" class="nav-btn">
+                    <span id="nav-loans-badge" class="nav-badge hidden">0</span>
+                    <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
                     </svg>
-                    <span class="text-[11px] font-medium">Trả nợ</span>
+                    <span>Vay / Cho vay</span>
                 </button>
-                <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
                     </svg>
-                    <span class="text-[11px] font-medium">Thống kê</span>
+                    <span>Thống kê</span>
                 </button>
             </div>
         </nav>
 
         <!-- ==================== MODALS & BOTTOM SHEETS ==================== -->
-        <!-- 1. Quick Add / Edit Transaction Bottom Sheet -->
-        <div id="modal-add-tx" class="fixed inset-0 z-50 hidden">
-            <div onclick="closeModal('modal-add-tx')" class="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-xs opacity-0"></div>
-            <div class="sheet-panel absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface border-t border-zinc-800 rounded-t-3xl p-5 pb-8 translate-y-full max-h-[92vh] overflow-y-auto no-scrollbar">
-                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-3"></div>
-                <h3 id="tx-modal-title" class="text-sm font-semibold text-zinc-300 text-center mb-3">Thêm giao dịch mới</h3>
+
+        <!-- 1. Quick Add / Edit Transaction Modal -->
+        <div id="modal-add-tx" class="modal-overlay hidden">
+            <div onclick="closeModal('modal-add-tx')" class="sheet-backdrop"></div>
+            <div class="sheet-panel no-scrollbar">
+                <div class="sheet-handle"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <span style="width:68px;"></span>
+                    <h3 id="tx-modal-title" style="font-size:14px;font-weight:600;color:var(--zinc-200);">Thêm giao dịch mới</h3>
+                    <button id="btn-shortcut-loan" onclick="switchToLoanModalFromTx()" style="font-size:11px;font-weight:600;color:var(--sky-400);padding:4px 8px;border-radius:8px;background:rgba(56,189,248,0.12);">
+                        + Vay/Cho vay
+                    </button>
+                </div>
 
                 <!-- Type Switcher -->
-                <div class="grid grid-cols-2 gap-1.5 p-1 bg-zinc-900 rounded-2xl mb-4">
-                    <button id="tx-type-expense" onclick="setTxType('expense')" class="py-2 rounded-xl text-sm font-medium transition">Chi tiêu</button>
-                    <button id="tx-type-income" onclick="setTxType('income')" class="py-2 rounded-xl text-sm font-medium transition">Thu nhập</button>
+                <div class="segment-wrap mb-4">
+                    <button id="tx-type-expense" onclick="setTxType('expense')" class="segment-btn active">Chi tiêu</button>
+                    <button id="tx-type-income" onclick="setTxType('income')" class="segment-btn">Thu nhập</button>
                 </div>
 
                 <!-- Amount Input + x1000 Toggle -->
                 <div class="mb-4">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-medium text-zinc-400">Số tiền</label>
-                        <button id="btn-toggle-k" onclick="toggleKMultiplier()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition">
-                            <span id="k-dot" class="w-2 h-2 rounded-full"></span>
+                    <div class="flex items-center justify-between mb-1-5">
+                        <label style="font-size:12px;color:var(--zinc-400);font-weight:500;">Số tiền</label>
+                        <button id="btn-toggle-k" onclick="toggleKMultiplier()" style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;">
+                            <span id="k-dot" style="width:7px;height:7px;border-radius:999px;"></span>
                             <span>Tự nhân ×1.000đ</span>
                         </button>
                     </div>
-                    <div class="relative flex items-center bg-zinc-900 border border-zinc-800 focus-within:border-zinc-500 rounded-2xl px-4 py-3">
-                        <input id="tx-amount" type="number" inputmode="decimal" placeholder="0" oninput="updateAmountPreview()" class="w-full bg-transparent text-3xl font-bold text-white outline-none tabular-nums placeholder:text-zinc-600">
-                        <span id="tx-unit-suffix" class="text-sm font-medium text-zinc-400 ml-2 shrink-0">.000 đ</span>
+                    <div class="input-box" style="padding:12px 16px;">
+                        <input id="tx-amount" type="number" inputmode="decimal" placeholder="0" oninput="updateAmountPreview()" class="tabular-nums" style="width:100%;font-size:30px;font-weight:700;color:#fff;">
+                        <span id="tx-unit-suffix" style="font-size:14px;font-weight:500;color:var(--zinc-400);margin-left:8px;flex-shrink:0;">.000 đ</span>
                     </div>
-                    <div class="flex items-center justify-between mt-1.5 px-1">
-                        <p id="tx-amount-preview" class="text-xs text-zinc-400 tabular-nums">Thực tế: 0 đ</p>
-                        <!-- Quick Chips -->
-                        <div class="flex gap-1.5">
-                            <button onclick="setQuickAmount(25)" class="px-2 py-0.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] text-zinc-300">25k</button>
-                            <button onclick="setQuickAmount(50)" class="px-2 py-0.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] text-zinc-300">50k</button>
-                            <button onclick="setQuickAmount(100)" class="px-2 py-0.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] text-zinc-300">100k</button>
-                            <button onclick="setQuickAmount(200)" class="px-2 py-0.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] text-zinc-300">200k</button>
+                    <div class="flex items-center justify-between mt-1" style="padding:4px 2px 0;">
+                        <p id="tx-amount-preview" class="tabular-nums" style="font-size:12px;color:var(--zinc-400);">Thực tế: 0 đ</p>
+                        <div class="flex gap-1-5">
+                            <button onclick="setQuickAmount(25)" style="padding:3px 8px;border-radius:8px;background:var(--zinc-800);font-size:11px;color:var(--zinc-300);">25k</button>
+                            <button onclick="setQuickAmount(50)" style="padding:3px 8px;border-radius:8px;background:var(--zinc-800);font-size:11px;color:var(--zinc-300);">50k</button>
+                            <button onclick="setQuickAmount(100)" style="padding:3px 8px;border-radius:8px;background:var(--zinc-800);font-size:11px;color:var(--zinc-300);">100k</button>
+                            <button onclick="setQuickAmount(200)" style="padding:3px 8px;border-radius:8px;background:var(--zinc-800);font-size:11px;color:var(--zinc-300);">200k</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Category Icon Grid (Shown for Expense) -->
+                <!-- Category Grid -->
                 <div id="tx-category-section" class="mb-4">
-                    <label class="block text-xs font-medium text-zinc-400 mb-2">Chọn danh mục</label>
-                    <div id="tx-category-grid" class="grid grid-cols-4 gap-2">
-                        <!-- Rendered by JS -->
-                    </div>
+                    <label style="display:block;font-size:12px;color:var(--zinc-400);font-weight:500;margin-bottom:8px;">Chọn danh mục</label>
+                    <div id="tx-category-grid" class="grid-3"></div>
                 </div>
 
                 <!-- Note & Date -->
-                <div class="grid grid-cols-5 gap-2 mb-5">
-                    <input id="tx-note" type="text" placeholder="Ghi chú (không bắt buộc)..." class="col-span-3 bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-zinc-500">
-                    <input id="tx-date" type="date" class="col-span-2 bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-2.5 text-xs text-zinc-200 outline-none focus:border-zinc-500">
+                <div style="display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-bottom:20px;">
+                    <input id="tx-note" type="text" placeholder="Ghi chú (tuỳ chọn)..." class="input-field">
+                    <input id="tx-date" type="date" class="input-field" style="font-size:12px;padding:11px 10px;">
                 </div>
 
-                <!-- Submit -->
                 <div class="flex gap-2">
-                    <button id="btn-delete-tx-modal" onclick="deleteEditingTx()" class="hidden px-4 py-3.5 rounded-2xl bg-rose-500/15 text-rose-400 font-medium text-sm active:scale-[0.98] transition">
+                    <button id="btn-delete-tx-modal" onclick="deleteEditingTx()" class="hidden" style="padding:14px 18px;border-radius:16px;background:rgba(244,63,94,0.15);color:var(--rose-400);font-size:14px;font-weight:600;">
                         Xoá
                     </button>
-                    <button id="tx-submit-btn" onclick="saveTransaction()" class="flex-1 py-3.5 rounded-2xl bg-white text-zinc-950 font-semibold text-sm active:scale-[0.98] transition">
+                    <button id="tx-submit-btn" onclick="saveTransaction()" class="btn-primary flex-1">
                         Lưu giao dịch
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- 2. Edit Current Balance Bottom Sheet -->
-        <div id="modal-balance" class="fixed inset-0 z-50 hidden">
-            <div onclick="closeModal('modal-balance')" class="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-xs opacity-0"></div>
-            <div class="sheet-panel absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface border-t border-zinc-800 rounded-t-3xl p-5 pb-8 translate-y-full">
-                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4"></div>
-                <h3 class="text-base font-semibold text-white mb-1">Cập nhật số dư hiện tại</h3>
-                <p class="text-xs text-zinc-400 mb-4">Nhập đúng số tiền bạn đang có (không ảnh hưởng thống kê chi tiêu).</p>
+        <!-- 2. Add Loan / Lend Modal (Đi vay / Cho vay) -->
+        <div id="modal-loan" class="modal-overlay hidden">
+            <div onclick="closeModal('modal-loan')" class="sheet-backdrop"></div>
+            <div class="sheet-panel no-scrollbar">
+                <div class="sheet-handle"></div>
+                <h3 style="font-size:15px;font-weight:600;color:#fff;text-align:center;margin-bottom:12px;">Ghi sổ Đi vay / Cho vay</h3>
 
-                <div class="flex items-center bg-zinc-900 border border-zinc-800 focus-within:border-zinc-500 rounded-2xl px-4 py-3 mb-3">
-                    <input id="input-balance" type="number" inputmode="numeric" placeholder="0" class="w-full bg-transparent text-2xl font-bold text-white outline-none tabular-nums">
-                    <span class="text-sm text-zinc-400 ml-2">đ</span>
+                <!-- Loan Direction Switcher -->
+                <div class="segment-wrap mb-4">
+                    <button id="loan-dir-lend" onclick="setLoanDirection('lend')" class="segment-btn">Cho vay (Tiền ra)</button>
+                    <button id="loan-dir-borrow" onclick="setLoanDirection('borrow')" class="segment-btn">Đi vay (Tiền vào)</button>
+                </div>
+
+                <!-- Balance Impact Hint -->
+                <div id="loan-impact-hint" style="padding:10px 12px;border-radius:14px;font-size:12px;margin-bottom:14px;"></div>
+
+                <!-- Person Name (Required) -->
+                <div class="mb-3">
+                    <label style="display:block;font-size:12px;color:var(--zinc-400);font-weight:500;margin-bottom:6px;">Tên người vay / cho vay <span style="color:var(--rose-400);">*</span></label>
+                    <input id="loan-person" type="text" placeholder="Ví dụ: Minh, Anh Tuấn, Bạn cùng phòng..." class="input-field">
+                </div>
+
+                <!-- Amount + x1000 Toggle -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-1-5">
+                        <label style="font-size:12px;color:var(--zinc-400);font-weight:500;">Số tiền</label>
+                        <button id="btn-loan-toggle-k" onclick="toggleLoanKMultiplier()" style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;">
+                            <span id="loan-k-dot" style="width:7px;height:7px;border-radius:999px;"></span>
+                            <span>Tự nhân ×1.000đ</span>
+                        </button>
+                    </div>
+                    <div class="input-box" style="padding:10px 14px;">
+                        <input id="loan-amount" type="number" inputmode="decimal" placeholder="0" oninput="updateLoanAmountPreview()" class="tabular-nums" style="width:100%;font-size:26px;font-weight:700;color:#fff;">
+                        <span id="loan-unit-suffix" style="font-size:14px;color:var(--zinc-400);margin-left:8px;flex-shrink:0;">.000 đ</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-1" style="padding:4px 2px 0;">
+                        <p id="loan-amount-preview" class="tabular-nums" style="font-size:12px;color:var(--zinc-400);">Thực tế: 0 đ</p>
+                        <div class="flex gap-1-5">
+                            <button onclick="setQuickLoanAmount(50)" style="padding:3px 8px;border-radius:8px;background:var(--zinc-800);font-size:11px;color:var(--zinc-300);">50k</button>
+                            <button onclick="setQuickLoanAmount(100)" style="padding:3px 8px;border-radius:8px;background:var(--zinc-800);font-size:11px;color:var(--zinc-300);">100k</button>
+                            <button onclick="setQuickLoanAmount(200)" style="padding:3px 8px;border-radius:8px;background:var(--zinc-800);font-size:11px;color:var(--zinc-300);">200k</button>
+                            <button onclick="setQuickLoanAmount(500)" style="padding:3px 8px;border-radius:8px;background:var(--zinc-800);font-size:11px;color:var(--zinc-300);">500k</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date & Note / Due Date -->
+                <div style="display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-bottom:20px;">
+                    <input id="loan-note" type="text" placeholder="Ghi chú / Hẹn trả..." class="input-field">
+                    <input id="loan-date" type="date" class="input-field" style="font-size:12px;padding:11px 10px;">
+                </div>
+
+                <button onclick="saveLoanRecord()" class="btn-primary">Lưu vào sổ Vay / Cho vay</button>
+            </div>
+        </div>
+
+        <!-- 3. Edit Current Balance Modal -->
+        <div id="modal-balance" class="modal-overlay hidden">
+            <div onclick="closeModal('modal-balance')" class="sheet-backdrop"></div>
+            <div class="sheet-panel">
+                <div class="sheet-handle"></div>
+                <h3 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;">Cập nhật số dư hiện tại</h3>
+                <p style="font-size:12px;color:var(--zinc-400);margin-bottom:14px;">Nhập đúng số tiền thực tế bạn đang có (không làm sai lệch thống kê chi tiêu).</p>
+
+                <div class="input-box mb-3">
+                    <input id="input-balance" type="number" inputmode="numeric" placeholder="0" class="tabular-nums" style="width:100%;font-size:26px;font-weight:700;color:#fff;">
+                    <span style="font-size:14px;color:var(--zinc-400);margin-left:8px;">đ</span>
                 </div>
                 <div class="flex gap-2 mb-5">
-                    <button onclick="addToBalanceInput(3000000)" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">+3.000.000đ (Lương)</button>
-                    <button onclick="addToBalanceInput(500000)" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">+500.000đ</button>
+                    <button onclick="addToBalanceInput(3500000)" class="btn-secondary">+3.500.000đ (Lương)</button>
+                    <button onclick="addToBalanceInput(500000)" class="btn-secondary">+500.000đ</button>
                 </div>
-                <button onclick="saveBalanceEdit()" class="w-full py-3.5 rounded-2xl bg-white text-zinc-950 font-semibold text-sm active:scale-[0.98] transition">
-                    Cập nhật số dư
-                </button>
+                <button onclick="saveBalanceEdit()" class="btn-primary">Cập nhật số dư</button>
             </div>
         </div>
 
-        <!-- 3. Pay Flexible Debt Bottom Sheet (Nợ Tết 1.2tr) -->
-        <div id="modal-pay-flex" class="fixed inset-0 z-50 hidden">
-            <div onclick="closeModal('modal-pay-flex')" class="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-xs opacity-0"></div>
-            <div class="sheet-panel absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface border-t border-zinc-800 rounded-t-3xl p-5 pb-8 translate-y-full">
-                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4"></div>
-                <h3 class="text-base font-semibold text-white mb-1">Trả nợ Tết Âm lịch</h3>
-                <p id="flex-modal-sub" class="text-xs text-zinc-400 mb-4">Còn lại: 1.200.000đ</p>
+        <!-- 4. Pay Flexible Tet Debt Modal -->
+        <div id="modal-pay-flex" class="modal-overlay hidden">
+            <div onclick="closeModal('modal-pay-flex')" class="sheet-backdrop"></div>
+            <div class="sheet-panel">
+                <div class="sheet-handle"></div>
+                <h3 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;">Trả nợ Tết Âm lịch</h3>
+                <p id="flex-modal-sub" style="font-size:12px;color:var(--zinc-400);margin-bottom:14px;">Còn lại: 1.200.000đ</p>
 
-                <div class="flex items-center bg-zinc-900 border border-zinc-800 focus-within:border-zinc-500 rounded-2xl px-4 py-3 mb-3">
-                    <input id="input-flex-amount" type="number" inputmode="numeric" placeholder="0" class="w-full bg-transparent text-2xl font-bold text-white outline-none tabular-nums">
-                    <span class="text-sm text-zinc-400 ml-2">đ</span>
+                <div class="input-box mb-3">
+                    <input id="input-flex-amount" type="number" inputmode="numeric" placeholder="0" class="tabular-nums" style="width:100%;font-size:26px;font-weight:700;color:#fff;">
+                    <span style="font-size:14px;color:var(--zinc-400);margin-left:8px;">đ</span>
                 </div>
                 <div id="flex-quick-btns" class="flex gap-2 mb-5"></div>
-                <button onclick="confirmFlexDebtPayment()" class="w-full py-3.5 rounded-2xl bg-white text-zinc-950 font-semibold text-sm active:scale-[0.98] transition">
-                    Xác nhận trả nợ
-                </button>
+                <button onclick="confirmFlexDebtPayment()" class="btn-primary">Xác nhận trả nợ</button>
             </div>
         </div>
 
-        <!-- 4. Add / Edit Category Limit Bottom Sheet -->
-        <div id="modal-category" class="fixed inset-0 z-50 hidden">
-            <div onclick="closeModal('modal-category')" class="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-xs opacity-0"></div>
-            <div class="sheet-panel absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface border-t border-zinc-800 rounded-t-3xl p-5 pb-8 translate-y-full">
-                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4"></div>
+        <!-- 5. Add / Edit Category Limit Modal -->
+        <div id="modal-category" class="modal-overlay hidden">
+            <div onclick="closeModal('modal-category')" class="sheet-backdrop"></div>
+            <div class="sheet-panel">
+                <div class="sheet-handle"></div>
                 <div class="flex items-center justify-between mb-4">
-                    <h3 id="cat-modal-title" class="text-base font-semibold text-white">Danh mục chi tiêu</h3>
-                    <button id="btn-delete-cat" onclick="deleteCategory()" class="hidden text-xs text-rose-400 font-medium px-2.5 py-1 rounded-lg bg-rose-500/10">Xoá mục</button>
+                    <h3 id="cat-modal-title" style="font-size:16px;font-weight:600;color:#fff;">Danh mục chi tiêu</h3>
+                    <button id="btn-delete-cat" onclick="deleteCategory()" class="hidden" style="font-size:12px;color:var(--rose-400);font-weight:600;padding:5px 10px;border-radius:10px;background:rgba(244,63,94,0.12);">Xoá mục</button>
                 </div>
                 <input type="hidden" id="cat-edit-id">
 
-                <label class="block text-xs text-zinc-400 mb-1.5">Biểu tượng</label>
-                <div id="cat-icon-picker" class="grid grid-cols-7 gap-2 mb-4"></div>
+                <label style="display:block;font-size:12px;color:var(--zinc-400);margin-bottom:6px;">Biểu tượng</label>
+                <div id="cat-icon-picker" class="grid-7 mb-4"></div>
 
-                <label class="block text-xs text-zinc-400 mb-1.5">Tên danh mục</label>
-                <input id="cat-name" type="text" placeholder="Ví dụ: Ăn sáng, Điện nước..." class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white mb-3 outline-none focus:border-zinc-500">
+                <label style="display:block;font-size:12px;color:var(--zinc-400);margin-bottom:6px;">Tên danh mục</label>
+                <input id="cat-name" type="text" placeholder="Ví dụ: Ăn sáng, Điện nước..." class="input-field mb-3">
 
-                <label class="block text-xs text-zinc-400 mb-1.5">Hạn mức mỗi tháng (đ)</label>
-                <input id="cat-limit" type="number" inputmode="numeric" placeholder="300000" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white mb-5 outline-none focus:border-zinc-500 tabular-nums">
+                <label style="display:block;font-size:12px;color:var(--zinc-400);margin-bottom:6px;">Hạn mức mỗi tháng (đ)</label>
+                <input id="cat-limit" type="number" inputmode="numeric" placeholder="200000" class="input-field tabular-nums mb-5">
 
-                <button onclick="saveCategory()" class="w-full py-3.5 rounded-2xl bg-white text-zinc-950 font-semibold text-sm active:scale-[0.98] transition">
-                    Lưu danh mục
-                </button>
+                <button onclick="saveCategory()" class="btn-primary">Lưu danh mục</button>
             </div>
         </div>
 
-        <!-- 5. Savings Deposit / Withdraw Modal -->
-        <div id="modal-savings" class="fixed inset-0 z-50 hidden">
-            <div onclick="closeModal('modal-savings')" class="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-xs opacity-0"></div>
-            <div class="sheet-panel absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface border-t border-zinc-800 rounded-t-3xl p-5 pb-8 translate-y-full">
-                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4"></div>
-                <h3 class="text-base font-semibold text-white mb-1">Quỹ Tiết Kiệm</h3>
-                <p class="text-xs text-zinc-400 mb-4">Tiền dư cuối tháng sẽ tự động chuyển vào đây, hoặc bạn có thể thao tác thủ công.</p>
+        <!-- 6. Savings Deposit / Withdraw & Goal Modal -->
+        <div id="modal-savings" class="modal-overlay hidden">
+            <div onclick="closeModal('modal-savings')" class="sheet-backdrop"></div>
+            <div class="sheet-panel">
+                <div class="sheet-handle"></div>
+                <h3 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;">Quỹ Tiết Kiệm & Mục tiêu</h3>
+                <p style="font-size:12px;color:var(--zinc-400);margin-bottom:14px;">Tiền dư cuối tháng tự động chuyển vào đây, hoặc bạn có thể nạp thêm / rút ra bất cứ lúc nào.</p>
 
-                <div class="grid grid-cols-2 gap-1.5 p-1 bg-zinc-900 rounded-xl mb-4">
-                    <button id="sav-mode-in" onclick="setSavingsMode('in')" class="py-2 rounded-lg text-xs font-medium transition">Bỏ thêm vào</button>
-                    <button id="sav-mode-out" onclick="setSavingsMode('out')" class="py-2 rounded-lg text-xs font-medium transition">Rút ra chi tiêu</button>
+                <div class="segment-wrap mb-4">
+                    <button id="sav-mode-in" onclick="setSavingsMode('in')" class="segment-btn">Nạp thêm vào quỹ</button>
+                    <button id="sav-mode-out" onclick="setSavingsMode('out')" class="segment-btn">Rút ra chi tiêu</button>
                 </div>
 
-                <div class="flex items-center bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 mb-5">
-                    <input id="input-savings-amount" type="number" inputmode="numeric" placeholder="0" class="w-full bg-transparent text-2xl font-bold text-white outline-none tabular-nums">
-                    <span class="text-sm text-zinc-400 ml-2">đ</span>
+                <div class="input-box mb-4">
+                    <input id="input-savings-amount" type="number" inputmode="numeric" placeholder="0" class="tabular-nums" style="width:100%;font-size:26px;font-weight:700;color:#fff;">
+                    <span style="font-size:14px;color:var(--zinc-400);margin-left:8px;">đ</span>
                 </div>
 
-                <button onclick="submitSavingsAction()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-zinc-950 font-semibold text-sm active:scale-[0.98] transition">
-                    Xác nhận
-                </button>
-            </div>
-        </div>
-
-        <!-- 6. Settings, Backup & Install Guide Modal -->
-        <div id="modal-settings" class="fixed inset-0 z-50 hidden">
-            <div onclick="closeModal('modal-settings')" class="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-xs opacity-0"></div>
-            <div class="sheet-panel absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface border-t border-zinc-800 rounded-t-3xl p-5 pb-8 translate-y-full max-h-[88vh] overflow-y-auto no-scrollbar">
-                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4"></div>
-                <h3 class="text-base font-semibold text-white mb-4">Cài đặt & Dữ liệu</h3>
-
-                <!-- Month Rollover -->
-                <div class="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 mb-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-white">Chốt tháng & Chuyển tiết kiệm</p>
-                            <p class="text-xs text-zinc-400 mt-0.5">Chuyển toàn bộ tiền dư hiện tại sang Quỹ Tiết Kiệm và bắt đầu tháng mới.</p>
-                        </div>
+                <div style="padding:12px;border-radius:16px;background:var(--zinc-900);border:1px solid var(--zinc-800);margin-bottom:20px;">
+                    <label style="display:block;font-size:11px;color:var(--zinc-400);margin-bottom:6px;">Mục tiêu tiết kiệm (đ) — đặt 0 để ẩn</label>
+                    <div style="display:grid;grid-template-columns:2fr 3fr;gap:8px;">
+                        <input id="input-goal-name" type="text" placeholder="Mua đàn 🎸" class="input-field" style="background:var(--zinc-950);font-size:12px;padding:9px 10px;">
+                        <input id="input-goal-target" type="number" inputmode="numeric" placeholder="5000000" class="input-field tabular-nums" style="background:var(--zinc-950);font-size:12px;padding:9px 10px;">
                     </div>
-                    <button onclick="triggerCloseMonthConfirm()" class="mt-3 w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                </div>
+
+                <button onclick="submitSavingsAction()" class="btn-primary" style="background:var(--emerald-400);color:#09090b;">Lưu thay đổi</button>
+            </div>
+        </div>
+
+        <!-- 7. Settings, Backup & Install Guide Modal -->
+        <div id="modal-settings" class="modal-overlay hidden">
+            <div onclick="closeModal('modal-settings')" class="sheet-backdrop"></div>
+            <div class="sheet-panel no-scrollbar">
+                <div class="sheet-handle"></div>
+                <h3 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:14px;">Cài đặt & Dữ liệu</h3>
+
+                <div style="padding:14px;border-radius:18px;background:var(--zinc-900);border:1px solid var(--zinc-800);margin-bottom:12px;">
+                    <p style="font-size:14px;font-weight:600;color:#fff;">Chốt tháng & Chuyển tiết kiệm</p>
+                    <p style="font-size:12px;color:var(--zinc-400);margin-top:4px;">Chuyển toàn bộ tiền dư hiện tại sang Quỹ Tiết Kiệm và bắt đầu tháng mới.</p>
+                    <button onclick="triggerCloseMonthConfirm()" style="margin-top:12px;width:100%;padding:10px;border-radius:12px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.3);color:var(--emerald-300);font-size:12px;font-weight:600;">
                         Chốt tháng ngay
                     </button>
                 </div>
 
-                <!-- Backup Export / Import -->
-                <div class="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 mb-3 space-y-2.5">
-                    <p class="text-sm font-medium text-white">Sao lưu & Khôi phục (JSON)</p>
-                    <p class="text-xs text-zinc-400">Dữ liệu được lưu tự động trên trình duyệt này. Nên xuất file sao lưu định kỳ để tránh mất dữ liệu khi xoá cache.</p>
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button onclick="exportData()" class="py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white">
+                <div style="padding:14px;border-radius:18px;background:var(--zinc-900);border:1px solid var(--zinc-800);margin-bottom:12px;">
+                    <p style="font-size:14px;font-weight:600;color:#fff;">Sao lưu & Khôi phục (.json)</p>
+                    <p style="font-size:12px;color:var(--zinc-400);margin-top:4px;margin-bottom:12px;">Dữ liệu được lưu tự động trên máy. Hãy xuất file sao lưu định kỳ để bảo toàn dữ liệu.</p>
+                    <div class="grid-2">
+                        <button onclick="exportData()" style="padding:10px;border-radius:12px;background:var(--zinc-800);font-size:12px;font-weight:600;color:#fff;">
                             ⬇️ Xuất sao lưu
                         </button>
-                        <label class="py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white text-center cursor-pointer">
+                        <label style="padding:10px;border-radius:12px;background:var(--zinc-800);font-size:12px;font-weight:600;color:#fff;text-align:center;cursor:pointer;">
                             ⬆️ Nhập dữ liệu
                             <input type="file" accept=".json" onchange="importData(event)" class="hidden">
                         </label>
                     </div>
                 </div>
 
-                <!-- Add to Home Screen Guide -->
-                <div class="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 mb-4 space-y-1.5">
-                    <p class="text-sm font-medium text-white">📲 Cài ra màn hình chính điện thoại</p>
-                    <p class="text-xs text-zinc-400 leading-relaxed">
-                        • <strong class="text-zinc-200">iPhone (Safari):</strong> Bấm nút <span class="text-zinc-200">Chia sẻ (Share)</span> ở thanh dưới → chọn <span class="text-zinc-200">Thêm vào MH chính</span>.<br>
-                        • <strong class="text-zinc-200">Android (Chrome):</strong> Bấm dấu <span class="text-zinc-200">⋮</span> góc trên phải → chọn <span class="text-zinc-200">Thêm vào màn hình chính</span>.
+                <div style="padding:14px;border-radius:18px;background:var(--zinc-900);border:1px solid var(--zinc-800);margin-bottom:16px;">
+                    <p style="font-size:14px;font-weight:600;color:#fff;margin-bottom:6px;">📲 Cài ra màn hình chính iPhone 11</p>
+                    <p style="font-size:12px;color:var(--zinc-400);line-height:1.55;">
+                        Mở trang bằng <strong style="color:var(--zinc-200);">Safari</strong> → bấm nút <strong style="color:var(--zinc-200);">Chia sẻ (ô vuông có mũi tên lên)</strong> ở cạnh dưới → chọn <strong style="color:var(--zinc-200);">Thêm vào MH chính</strong>.
                     </p>
                 </div>
 
-                <!-- Reset -->
-                <button onclick="triggerResetConfirm()" class="w-full py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium">
+                <button onclick="triggerResetConfirm()" style="width:100%;padding:11px;border-radius:14px;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.22);color:var(--rose-400);font-size:12px;font-weight:600;">
                     Đặt lại dữ liệu mặc định ban đầu
                 </button>
             </div>
         </div>
 
-        <!-- 7. Custom Confirm Dialog (No window.confirm!) -->
-        <div id="modal-confirm" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-5">
-            <div onclick="closeConfirm()" class="absolute inset-0 bg-black/80 backdrop-blur-xs"></div>
-            <div class="relative w-full max-w-xs bg-surface border border-zinc-800 rounded-3xl p-5 shadow-2xl">
-                <h3 id="confirm-title" class="text-base font-semibold text-white mb-1.5">Xác nhận</h3>
-                <p id="confirm-desc" class="text-xs text-zinc-400 leading-relaxed mb-5"></p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="closeConfirm()" class="py-2.5 rounded-xl bg-zinc-800 text-zinc-300 text-sm font-medium">Huỷ</button>
-                    <button id="confirm-ok-btn" class="py-2.5 rounded-xl bg-white text-zinc-950 text-sm font-semibold">Đồng ý</button>
+        <!-- 8. Custom Confirm Dialog -->
+        <div id="modal-confirm" class="dialog-wrap hidden">
+            <div onclick="closeConfirm()" style="position:absolute;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);"></div>
+            <div class="dialog-card">
+                <h3 id="confirm-title" style="font-size:16px;font-weight:600;color:#fff;margin-bottom:6px;">Xác nhận</h3>
+                <p id="confirm-desc" style="font-size:12px;color:var(--zinc-400);line-height:1.5;margin-bottom:18px;"></p>
+                <div class="grid-2">
+                    <button onclick="closeConfirm()" style="padding:10px;border-radius:12px;background:var(--zinc-800);color:var(--zinc-300);font-size:13px;font-weight:500;">Huỷ</button>
+                    <button id="confirm-ok-btn" style="padding:10px;border-radius:12px;background:#fff;color:#09090b;font-size:13px;font-weight:600;">Đồng ý</button>
                 </div>
             </div>
         </div>
 
         <!-- Toast Notification -->
-        <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 -translate-y-2 transition-all duration-200">
-            <div id="toast-inner" class="px-4 py-2.5 rounded-2xl bg-zinc-800 border border-zinc-700 text-xs font-medium text-white shadow-xl whitespace-nowrap">
-                Đã lưu
-            </div>
+        <div id="toast" class="toast">
+            <div id="toast-inner" class="toast-inner">Đã lưu</div>
         </div>
     </div>
 
     <script>
         /* ==========================================================================
-           1. CONFIGURATION, PWA SETUP & INITIAL STATE
+           1. CONFIGURATION, PWA OFFLINE SETUP & DEFAULT STATE
            ========================================================================== */
-        const STORAGE_KEY = 'so_chi_tieu_minimal_v1';
+        const STORAGE_KEY = 'so_chi_tieu_minimal_v2';
 
-        const AVAILABLE_ICONS = ['☕', '⛽', '🛍️', '🏠', '🍜', '📦', '🎮', '🎬', '💊', '📚', '🎁', '📱', '🏋️', '✈️'];
-        const CATEGORY_COLORS = ['#f59e0b', '#38bdf8', '#a78bfa', '#34d399', '#fb7185', '#94a3b8', '#f472b6', '#2dd4bf'];
+        const AVAILABLE_ICONS = ['🏠', '👤', '📦', '⛽', '☕', '🍜', '🎸', '📱', '🎬', '💊', '📚', '🎁', '🏋️', '✈️'];
+        const CATEGORY_COLORS = ['#34d399', '#a78bfa', '#38bdf8', '#fb7185', '#fbbf24', '#94a3b8', '#f472b6', '#2dd4bf'];
 
-        // Generate inline PWA icon & manifest so mobile "Add to Home Screen" looks native
+        // Generate self-contained PWA manifest & icon (works completely offline)
         (function setupPWA() {
             try {
-                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#09090b"/><rect x="64" y="64" width="384" height="384" rx="84" fill="#18181b" stroke="#27272a" stroke-width="12"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="220" fill="#fafafa">₫</text></svg>`;
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#09090b"/><rect x="64" y="64" width="384" height="384" rx="84" fill="#18181b" stroke="#27272a" stroke-width="12"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="220" fill="#fafafa">₫</text></svg>`;
                 const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
                 document.getElementById('apple-touch-icon').href = iconUrl;
 
@@ -421,17 +850,13 @@
                 const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
                 document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
             } catch (e) {
-                console.warn('PWA manifest init skipped:', e);
+                console.warn('PWA init skipped:', e);
             }
         })();
 
-        // Helper: Current calendar YYYY-MM and YYYY-MM-DD in local timezone
         function getTodayStr() {
             const d = new Date();
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         function getCurrentMonthKey() {
@@ -449,6 +874,12 @@
             return `Tháng ${Number(m)}/${y}`;
         }
 
+        function formatShortDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            return `${parts[2]}/${parts[1]}`;
+        }
+
         function formatVND(num) {
             const sign = num < 0 ? '-' : '';
             return sign + Math.abs(Math.round(num)).toLocaleString('vi-VN') + 'đ';
@@ -461,24 +892,25 @@
             return String(Math.round(num));
         }
 
-        // Default initial state tailored precisely to user's 3,000,000đ/month income & 2 debts
+        // Exact default financial configuration
         function createDefaultState() {
             const startMonth = getCurrentMonthKey();
             return {
                 activeMonth: startMonth,
-                startingBalance: 3000000, // User can edit anytime via "Sửa số dư"
-                monthlyIncomeTarget: 3000000,
+                startingBalance: 3500000,
+                monthlyIncomeTarget: 3500000,
                 savings: {
                     total: 0,
-                    history: [] // { id, date, amount, note, type: 'in'|'out' }
+                    goalName: 'Mua đàn 🎸',
+                    goalTarget: 5000000,
+                    history: []
                 },
                 categories: [
-                    { id: 'shared',   name: 'Chi tiêu chung',   icon: '🏠', limit: 600000, color: '#34d399' },
-                    { id: 'personal', name: 'Chi tiêu cá nhân', icon: '🛍️', limit: 400000, color: '#a78bfa' },
-                    { id: 'cafe',     name: 'Cafe',             icon: '☕', limit: 200000, color: '#f59e0b' },
-                    { id: 'gas',      name: 'Xăng xe',          icon: '⛽', limit: 200000, color: '#38bdf8' },
-                    { id: 'other',    name: 'Khác',             icon: '📦', limit: 200000, color: '#94a3b8' },
-                    { id: 'debt',     name: 'Trả nợ',           icon: '💳', limit: 0,      color: '#fb7185', isSystem: true }
+                    { id: 'shared',       name: 'Chi tiêu chung',   icon: '🏠', limit: 200000, color: '#34d399' },
+                    { id: 'personal',     name: 'Chi tiêu cá nhân', icon: '👤', limit: 500000, color: '#a78bfa' },
+                    { id: 'subscription', name: 'Gói đăng ký',      icon: '📦', limit: 229000, color: '#38bdf8' },
+                    { id: 'gas',          name: 'Xăng xe',          icon: '⛽', limit: 200000, color: '#fb7185' },
+                    { id: 'cafe',         name: 'Cafe',             icon: '☕', limit: 200000, color: '#fbbf24' }
                 ],
                 debts: [
                     {
@@ -487,49 +919,70 @@
                         type: 'installment',
                         note: 'Trả vào đầu mỗi tháng',
                         installments: [
-                            { id: 'm1', label: 'Tháng 1', monthKey: addMonths(startMonth, 0), amount: 731785, paid: false, paidDate: null, txId: null },
-                            { id: 'm2', label: 'Tháng 2', monthKey: addMonths(startMonth, 1), amount: 604090, paid: false, paidDate: null, txId: null },
-                            { id: 'm3', label: 'Tháng 3', monthKey: addMonths(startMonth, 2), amount: 466158, paid: false, paidDate: null, txId: null },
-                            { id: 'm4', label: 'Tháng 4', monthKey: addMonths(startMonth, 3), amount: 13318,  paid: false, paidDate: null, txId: null }
+                            { id: 'm1', label: 'Kỳ 1', monthKey: addMonths(startMonth, 0), amount: 731785, paid: false, paidDate: null, txId: null },
+                            { id: 'm2', label: 'Kỳ 2', monthKey: addMonths(startMonth, 1), amount: 604090, paid: false, paidDate: null, txId: null },
+                            { id: 'm3', label: 'Kỳ 3', monthKey: addMonths(startMonth, 2), amount: 466158, paid: false, paidDate: null, txId: null },
+                            { id: 'm4', label: 'Kỳ 4', monthKey: addMonths(startMonth, 3), amount: 13318,  paid: false, paidDate: null, txId: null }
                         ]
                     },
                     {
                         id: 'debt_tet',
-                        name: 'Nợ Tết Âm lịch',
+                        name: 'Nợ Tết',
                         type: 'flexible',
                         note: 'Hoàn thành trước Tết Âm lịch',
                         totalAmount: 1200000,
                         paidAmount: 0,
                         suggestedMonthly: 600000,
-                        payments: [] // { id, date, amount, txId }
+                        payments: []
                     }
                 ],
-                transactions: [] // { id, type: 'expense'|'income', amount, categoryId, note, date, month, createdAt }
+                // Dedicated Loan / Lend Ledger (completely separate from monthly living limits)
+                // { id, direction: 'lend'|'borrow', person, amount, date, note, status: 'active'|'settled', settledDate, openTxId, settleTxId }
+                loans: [],
+                // Cashflow transactions: type: 'expense' | 'income' | 'debt' | 'loan_out' | 'loan_in'
+                transactions: []
             };
         }
 
-        // App Runtime Variables
         let state = loadState();
         let viewingMonth = state.activeMonth;
         let currentTab = 'home';
-        let statsPeriod = 'week'; // 'week' | 'month'
-        let selectedFilterCat = 'all'; // 'all' | 'income' | categoryId
+        let statsPeriod = 'week';
+        let selectedFilterCat = 'all';
+        let loanFilterStatus = 'active'; // 'active' | 'settled'
         let editingTxId = null;
         let txType = 'expense';
         let useKMultiplier = true;
-        let selectedCategoryId = 'cafe';
-        let selectedCatIcon = '☕';
+        let loanDirection = 'lend'; // 'lend' (Cho vay) | 'borrow' (Đi vay)
+        let loanUseK = true;
+        let selectedCategoryId = 'shared';
+        let selectedCatIcon = '🏠';
         let savingsMode = 'in';
         let confirmCallback = null;
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return createDefaultState();
+                if (!raw) {
+                    // Migrate from v1 if present
+                    const legacy = localStorage.getItem('so_chi_tieu_minimal_v1');
+                    if (legacy) {
+                        const parsedOld = JSON.parse(legacy);
+                        parsedOld.categories = parsedOld.categories.filter(c => !c.isSystem);
+                        parsedOld.loans = parsedOld.loans || [];
+                        parsedOld.transactions = (parsedOld.transactions || []).map(t =>
+                            t.categoryId === 'debt' ? { ...t, type: 'debt' } : t
+                        );
+                        return parsedOld;
+                    }
+                    return createDefaultState();
+                }
                 const parsed = JSON.parse(raw);
+                parsed.loans = parsed.loans || [];
+                parsed.categories = (parsed.categories || []).filter(c => !c.isSystem);
                 return parsed;
             } catch (e) {
-                console.error('Failed to load state:', e);
+                console.error('Load state error:', e);
                 return createDefaultState();
             }
         }
@@ -537,12 +990,12 @@
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                updateLoansNavBadge();
             } catch (e) {
                 showToast('Không thể lưu dữ liệu vào bộ nhớ máy');
             }
         }
 
-        // Auto-rollover surplus to Savings when real calendar enters a new month
         function checkAutoMonthRollover() {
             const realMonth = getCurrentMonthKey();
             if (state.activeMonth < realMonth) {
@@ -560,16 +1013,16 @@
                 }
                 state.activeMonth = realMonth;
                 viewingMonth = realMonth;
-                state.startingBalance = 0; // Let user input their new month's balance
+                state.startingBalance = 0;
                 saveState();
                 if (surplus > 0) {
-                    setTimeout(() => showToast(`Đã tự động chuyển ${formatVND(surplus)} dư ${prevLabel} vào Tiết kiệm!`), 400);
+                    setTimeout(() => showToast(`Đã chuyển ${formatVND(surplus)} dư ${prevLabel} vào Quỹ Tiết Kiệm!`), 350);
                 }
             }
         }
 
         /* ==========================================================================
-           2. FINANCIAL CALCULATIONS
+           2. FINANCIAL CALCULATIONS (LIVING EXPENSES vs DEBTS vs LOANS)
            ========================================================================== */
         function getMonthTransactions(monthKey = state.activeMonth) {
             return state.transactions
@@ -580,56 +1033,57 @@
         function getMonthSummary(monthKey = state.activeMonth) {
             const txs = getMonthTransactions(monthKey);
             let income = 0;
-            let expense = 0;
+            let livingExpense = 0;
+            let debtPaid = 0;
+            let loanOut = 0;
+            let loanIn = 0;
             const byCategory = {};
 
             for (const tx of txs) {
                 if (tx.type === 'income') {
                     income += tx.amount;
                 } else if (tx.type === 'expense') {
-                    expense += tx.amount;
+                    livingExpense += tx.amount;
                     byCategory[tx.categoryId] = (byCategory[tx.categoryId] || 0) + tx.amount;
+                } else if (tx.type === 'debt') {
+                    debtPaid += tx.amount;
+                } else if (tx.type === 'loan_out') {
+                    loanOut += tx.amount;
+                } else if (tx.type === 'loan_in') {
+                    loanIn += tx.amount;
                 }
             }
-            return { income, expense, byCategory, txs };
+
+            const totalOutflow = livingExpense + debtPaid + loanOut;
+            const totalInflow = income + loanIn;
+            return { income, livingExpense, debtPaid, loanOut, loanIn, totalOutflow, totalInflow, byCategory, txs };
         }
 
+        // Actual cash balance reflects startingBalance + income + borrowed/recovered - livingExpense - debtPaid - lent/repaid
         function getCurrentBalance() {
-            const { income, expense } = getMonthSummary(state.activeMonth);
-            return state.startingBalance + income - expense;
+            const { totalInflow, totalOutflow } = getMonthSummary(state.activeMonth);
+            return state.startingBalance + totalInflow - totalOutflow;
         }
 
-        // Get debts scheduled/relevant for the active month
         function getMonthlyDebtObligation(monthKey = state.activeMonth) {
             let scheduledInstallment = 0;
-            let unpaidInstallment = 0;
             let nextInstallmentObj = null;
 
             const d4m = state.debts.find(d => d.id === 'debt_4m');
             if (d4m) {
-                // Find installment matching activeMonth, or the first unpaid installment
-                let inst = d4m.installments.find(i => i.monthKey === monthKey);
-                if (!inst) {
-                    inst = d4m.installments.find(i => !i.paid);
-                }
+                let inst = d4m.installments.find(i => i.monthKey === monthKey) || d4m.installments.find(i => !i.paid);
                 if (inst) {
                     nextInstallmentObj = inst;
                     scheduledInstallment = inst.amount;
-                    if (!inst.paid) unpaidInstallment = inst.amount;
                 }
             }
 
             const dTet = state.debts.find(d => d.id === 'debt_tet');
-            let tetRemaining = 0;
-            let tetSuggested = 0;
-            if (dTet) {
-                tetRemaining = Math.max(0, dTet.totalAmount - dTet.paidAmount);
-                tetSuggested = Math.min(tetRemaining, dTet.suggestedMonthly || 600000);
-            }
+            const tetRemaining = dTet ? Math.max(0, dTet.totalAmount - dTet.paidAmount) : 0;
+            const tetSuggested = Math.min(tetRemaining, 600000);
 
             return {
                 scheduledInstallment,
-                unpaidInstallment,
                 nextInstallmentObj,
                 tetRemaining,
                 tetSuggested,
@@ -649,12 +1103,19 @@
             return total;
         }
 
+        function getLoansSummary() {
+            const activeLoans = state.loans.filter(l => l.status === 'active');
+            const totalLentActive = activeLoans.filter(l => l.direction === 'lend').reduce((s, l) => s + l.amount, 0);
+            const totalBorrowedActive = activeLoans.filter(l => l.direction === 'borrow').reduce((s, l) => s + l.amount, 0);
+            return { activeCount: activeLoans.length, totalLentActive, totalBorrowedActive };
+        }
+
         function getCategoryById(id) {
             return state.categories.find(c => c.id === id) || { id: 'other', name: 'Khác', icon: '📦', color: '#94a3b8', limit: 0 };
         }
 
         /* ==========================================================================
-           3. RENDERING TABS & MONTH NAVIGATION
+           3. NAVIGATION & RENDERING
            ========================================================================== */
         function changeViewingMonth(offset) {
             viewingMonth = addMonths(viewingMonth, offset);
@@ -672,9 +1133,18 @@
 
         function updateHeaderMonthUI() {
             document.getElementById('header-month-label').textContent = formatMonthLabel(viewingMonth);
-            const backBtn = document.getElementById('btn-back-active-month');
-            if (backBtn) {
-                backBtn.classList.toggle('hidden', viewingMonth === state.activeMonth);
+            document.getElementById('btn-back-active-month').classList.toggle('hidden', viewingMonth === state.activeMonth);
+        }
+
+        function updateLoansNavBadge() {
+            const { activeCount } = getLoansSummary();
+            const badge = document.getElementById('nav-loans-badge');
+            if (!badge) return;
+            if (activeCount > 0) {
+                badge.textContent = activeCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
             }
         }
 
@@ -687,28 +1157,33 @@
             currentTab = tab;
             const titles = {
                 home: 'Tổng quan',
-                plan: 'Kế hoạch & Tiết kiệm',
-                debts: 'Lộ trình trả nợ',
+                plan: 'Kế hoạch & Trả nợ',
+                loans: 'Sổ Vay / Cho vay',
                 stats: 'Thống kê chi tiêu'
             };
             document.getElementById('header-title').textContent = titles[tab];
             updateHeaderMonthUI();
 
-            // Highlight active nav button
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                const isActive = btn.dataset.tab === tab;
-                btn.classList.toggle('text-white', isActive);
-                btn.classList.toggle('text-zinc-500', !isActive);
+                btn.classList.toggle('active', btn.dataset.tab === tab);
             });
 
             renderCurrentTab();
+        }
+
+        function handleFabClick() {
+            if (currentTab === 'loans') {
+                openLoanModal('lend');
+            } else {
+                openAddTxModal();
+            }
         }
 
         function renderCurrentTab() {
             const container = document.getElementById('main-content');
             if (currentTab === 'home') container.innerHTML = renderHomeTab();
             else if (currentTab === 'plan') container.innerHTML = renderPlanTab();
-            else if (currentTab === 'debts') container.innerHTML = renderDebtsTab();
+            else if (currentTab === 'loans') container.innerHTML = renderLoansTab();
             else if (currentTab === 'stats') container.innerHTML = renderStatsTab();
         }
 
@@ -716,383 +1191,524 @@
         function renderHomeTab() {
             const isActiveMonth = viewingMonth === state.activeMonth;
             const balance = getCurrentBalance();
-            const { income, expense, txs } = getMonthSummary(viewingMonth);
+            const { income, livingExpense, totalOutflow, txs } = getMonthSummary(viewingMonth);
             const debtInfo = getMonthlyDebtObligation(viewingMonth);
-            const totalBudgetLimits = state.categories.filter(c => !c.isSystem).reduce((s, c) => s + (c.limit || 0), 0);
-            const nonDebtExpense = txs.filter(t => t.type === 'expense' && t.categoryId !== 'debt').reduce((s, t) => s + t.amount, 0);
-            const budgetPct = totalBudgetLimits > 0 ? Math.min(100, Math.round((nonDebtExpense / totalBudgetLimits) * 100)) : 0;
+            const { totalLentActive, totalBorrowedActive } = getLoansSummary();
 
-            // Top Summary Card: Active Month Balance vs Historical Month Summary
+            const totalBudgetLimits = state.categories.reduce((s, c) => s + (c.limit || 0), 0);
+            const budgetPct = totalBudgetLimits > 0 ? Math.min(100, Math.round((livingExpense / totalBudgetLimits) * 100)) : 0;
+
             const topCardHtml = isActiveMonth ? `
-                <section class="p-5 rounded-3xl bg-gradient-to-b from-zinc-900 to-surface border border-zinc-800/80 shadow-lg">
+                <section class="card-hero">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-xs font-medium text-zinc-400">Số dư hiện tại</span>
-                        <button onclick="openBalanceModal()" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-800/90 hover:bg-zinc-700 text-[11px] font-medium text-zinc-200 active:scale-95 transition">
+                        <span style="font-size:12px;font-weight:500;color:var(--zinc-400);">Số dư hiện tại</span>
+                        <button onclick="openBalanceModal()" style="display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--zinc-800);font-size:11px;font-weight:600;color:var(--zinc-200);">
                             <span>✏️</span> Sửa số dư
                         </button>
                     </div>
-                    <div class="text-3xl font-bold tracking-tight tabular-nums ${balance < 0 ? 'text-rose-400' : 'text-white'} mb-4">
+                    <div class="tabular-nums mb-4" style="font-size:30px;font-weight:700;letter-spacing:-0.02em;color:${balance < 0 ? 'var(--rose-400)' : '#ffffff'};">
                         ${formatVND(balance)}
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-zinc-800/80">
-                        <div class="p-2.5 rounded-2xl bg-zinc-950/60">
-                            <p class="text-[11px] text-zinc-500 mb-0.5">Đã chi tháng này</p>
-                            <p class="text-sm font-semibold text-rose-400 tabular-nums">-${formatVND(expense)}</p>
+                    <div class="grid-2" style="padding-top:12px;border-top:1px solid rgba(39,39,42,0.8);">
+                        <div class="sub-box">
+                            <p style="font-size:11px;color:var(--zinc-500);margin-bottom:2px;">Chi sinh hoạt tháng</p>
+                            <p class="tabular-nums" style="font-size:14px;font-weight:600;color:var(--rose-400);">-${formatVND(livingExpense)}</p>
                         </div>
-                        <div onclick="switchTab('plan')" class="p-2.5 rounded-2xl bg-zinc-950/60 cursor-pointer active:scale-[0.98] transition">
-                            <p class="text-[11px] text-zinc-500 mb-0.5">Quỹ Tiết kiệm 🏦</p>
-                            <p class="text-sm font-semibold text-emerald-400 tabular-nums">${formatVND(state.savings.total)}</p>
+                        <div onclick="switchTab('plan')" class="sub-box" style="cursor:pointer;">
+                            <p style="font-size:11px;color:var(--zinc-500);margin-bottom:2px;">Quỹ Tiết kiệm 🎸</p>
+                            <p class="tabular-nums" style="font-size:14px;font-weight:600;color:var(--emerald-400);">${formatVND(state.savings.total)}</p>
                         </div>
                     </div>
                 </section>
             ` : `
-                <section class="p-5 rounded-3xl bg-gradient-to-b from-zinc-900 to-surface border border-zinc-800/80 shadow-lg">
+                <section class="card-hero">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-xs font-medium text-amber-400">Lịch sử ${formatMonthLabel(viewingMonth)}</span>
-                        <button onclick="resetViewingMonth()" class="px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-200 active:scale-95 transition">
+                        <span style="font-size:12px;font-weight:600;color:var(--amber-400);">Lịch sử ${formatMonthLabel(viewingMonth)}</span>
+                        <button onclick="resetViewingMonth()" style="padding:4px 10px;border-radius:999px;background:var(--zinc-800);font-size:11px;font-weight:600;color:var(--zinc-200);">
                             Về tháng hiện tại →
                         </button>
                     </div>
-                    <div class="text-3xl font-bold tracking-tight tabular-nums text-white mb-4">
-                        -${formatVND(expense)}
+                    <div class="tabular-nums mb-4" style="font-size:30px;font-weight:700;color:#fff;">
+                        -${formatVND(livingExpense)}
                     </div>
-                    <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-zinc-800/80">
-                        <div class="p-2.5 rounded-2xl bg-zinc-950/60">
-                            <p class="text-[11px] text-zinc-500 mb-0.5">Tổng thu nhập ghi nhận</p>
-                            <p class="text-sm font-semibold text-emerald-400 tabular-nums">+${formatVND(income)}</p>
+                    <div class="grid-2" style="padding-top:12px;border-top:1px solid rgba(39,39,42,0.8);">
+                        <div class="sub-box">
+                            <p style="font-size:11px;color:var(--zinc-500);margin-bottom:2px;">Tổng thu nhập</p>
+                            <p class="tabular-nums" style="font-size:14px;font-weight:600;color:var(--emerald-400);">+${formatVND(income)}</p>
                         </div>
-                        <div class="p-2.5 rounded-2xl bg-zinc-950/60">
-                            <p class="text-[11px] text-zinc-500 mb-0.5">Số giao dịch</p>
-                            <p class="text-sm font-semibold text-zinc-200 tabular-nums">${txs.length} mục</p>
+                        <div class="sub-box">
+                            <p style="font-size:11px;color:var(--zinc-500);margin-bottom:2px;">Tổng tiền ra</p>
+                            <p class="tabular-nums" style="font-size:14px;font-weight:600;color:var(--zinc-200);">-${formatVND(totalOutflow)}</p>
                         </div>
                     </div>
                 </section>
             `;
 
-            // Due Debt Reminder Banner if active month & current installment is unpaid
+            // Due Debt Reminder Banner
             let debtAlertHtml = '';
             if (isActiveMonth && debtInfo.nextInstallmentObj && !debtInfo.nextInstallmentObj.paid) {
                 const inst = debtInfo.nextInstallmentObj;
                 debtAlertHtml = `
-                <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-between gap-3">
+                <div style="padding:13px 14px;border-radius:18px;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.24);display:flex;align-items:center;justify-content:space-between;gap:10px;">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-medium text-rose-400 uppercase tracking-wide">Nợ cần trả đầu tháng</p>
-                        <p class="text-sm font-semibold text-white truncate">Trả góp ${inst.label}: <span class="tabular-nums text-rose-300">${formatVND(inst.amount)}</span></p>
+                        <p style="font-size:10px;font-weight:700;color:var(--rose-400);text-transform:uppercase;letter-spacing:0.04em;">Nợ cần trả đầu tháng</p>
+                        <p class="truncate" style="font-size:13px;font-weight:600;color:#fff;margin-top:2px;">Trả góp ${inst.label}: <span class="tabular-nums" style="color:var(--rose-300);">${formatVND(inst.amount)}</span></p>
                     </div>
-                    <button onclick="payInstallment('${inst.id}')" class="shrink-0 px-3 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold active:scale-95 transition">
+                    <button onclick="payInstallment('${inst.id}')" style="flex-shrink:0;padding:8px 12px;border-radius:12px;background:var(--rose-500);color:#fff;font-size:12px;font-weight:600;">
                         Trả ngay
                     </button>
                 </div>`;
             }
 
-            // Category Filter Chips
+            // Compact Loan/Lend Quick Strip (if any active loans exist)
+            let loanStripHtml = '';
+            if (totalLentActive > 0 || totalBorrowedActive > 0) {
+                loanStripHtml = `
+                <div onclick="switchTab('loans')" class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                    <div class="flex items-center gap-3" style="font-size:12px;">
+                        <span>⇄</span>
+                        <div>
+                            <span style="color:var(--zinc-400);">Đang cho vay: </span>
+                            <strong class="tabular-nums" style="color:var(--sky-400);">${formatShortVND(totalLentActive)}</strong>
+                            <span style="color:var(--zinc-700);margin:0 6px;">|</span>
+                            <span style="color:var(--zinc-400);">Đi vay: </span>
+                            <strong class="tabular-nums" style="color:var(--amber-400);">${formatShortVND(totalBorrowedActive)}</strong>
+                        </div>
+                    </div>
+                    <span style="font-size:11px;color:var(--zinc-500);">Chi tiết →</span>
+                </div>`;
+            }
+
+            // Filter Chips
             const filterOptions = [
                 { id: 'all', label: 'Tất cả', icon: '' },
                 ...state.categories.map(c => ({ id: c.id, label: c.name, icon: c.icon })),
-                { id: 'income', label: 'Thu nhập', icon: '💰' }
+                { id: 'income', label: 'Thu nhập', icon: '💰' },
+                { id: 'debt', label: 'Trả nợ', icon: '💳' },
+                { id: 'loans', label: 'Vay / Cho vay', icon: '⇄' }
             ];
-            const filterChipsHtml = filterOptions.map(opt => {
-                const active = selectedFilterCat === opt.id;
-                return `
-                <button onclick="setFilterCat('${opt.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition active:scale-95 ${active ? 'bg-white text-zinc-950 border-white' : 'bg-surface text-zinc-400 border-zinc-800/90 hover:text-zinc-200'}">
+
+            const filterChipsHtml = filterOptions.map(opt => `
+                <button onclick="setFilterCat('${opt.id}')" class="chip ${selectedFilterCat === opt.id ? 'active' : ''}">
                     ${opt.icon ? opt.icon + ' ' : ''}${opt.label}
-                </button>`;
-            }).join('');
+                </button>
+            `).join('');
 
-            // Apply Category Filter
-            const filteredTxs = selectedFilterCat === 'all'
-                ? txs
-                : selectedFilterCat === 'income'
-                    ? txs.filter(t => t.type === 'income')
-                    : txs.filter(t => t.type === 'expense' && t.categoryId === selectedFilterCat);
+            const filteredTxs = txs.filter(t => {
+                if (selectedFilterCat === 'all') return true;
+                if (selectedFilterCat === 'income') return t.type === 'income';
+                if (selectedFilterCat === 'debt') return t.type === 'debt';
+                if (selectedFilterCat === 'loans') return t.type === 'loan_out' || t.type === 'loan_in';
+                return t.type === 'expense' && t.categoryId === selectedFilterCat;
+            });
 
-            const filteredTotal = filteredTxs.reduce((s, t) => s + t.amount, 0);
+            const filteredSum = filteredTxs.reduce((s, t) => {
+                const isIn = t.type === 'income' || t.type === 'loan_in';
+                return s + (isIn ? t.amount : -t.amount);
+            }, 0);
 
-            // Transactions list (tap to edit)
             const txListHtml = filteredTxs.length === 0
-                ? `<div class="py-10 text-center rounded-2xl bg-surface border border-zinc-900">
-                        <p class="text-2xl mb-2">✨</p>
-                        <p class="text-sm text-zinc-400">${selectedFilterCat === 'all' ? 'Chưa có giao dịch nào trong tháng này' : 'Không có giao dịch nào thuộc mục này'}</p>
-                        <p class="text-xs text-zinc-500 mt-1">${selectedFilterCat === 'all' ? 'Bấm nút <strong class="text-zinc-300">+</strong> ở góc dưới để ghi nhanh' : 'Chọn mục khác hoặc bấm Tất cả để xem lại'}</p>
+                ? `<div class="card text-center" style="padding:34px 16px;">
+                        <p style="font-size:24px;margin-bottom:6px;">✨</p>
+                        <p style="font-size:13px;color:var(--zinc-400);">${selectedFilterCat === 'all' ? 'Chưa có giao dịch nào trong tháng này' : 'Không có giao dịch thuộc mục đang lọc'}</p>
+                        <p style="font-size:11px;color:var(--zinc-500);margin-top:4px;">Bấm nút <strong style="color:var(--zinc-300);">+</strong> ở góc dưới để thêm nhanh</p>
                    </div>`
                 : filteredTxs.map(tx => {
-                    const isExp = tx.type === 'expense';
-                    const cat = isExp ? getCategoryById(tx.categoryId) : { icon: '💰', name: 'Thu nhập' };
-                    const dateShort = tx.date.slice(8, 10) + '/' + tx.date.slice(5, 7);
+                    const isPositive = tx.type === 'income' || tx.type === 'loan_in';
+                    const isEditable = tx.type === 'expense' || tx.type === 'income';
+                    let meta = { icon: '📦', label: 'Chi tiêu' };
+
+                    if (tx.type === 'expense') {
+                        const c = getCategoryById(tx.categoryId);
+                        meta = { icon: c.icon, label: c.name };
+                    } else if (tx.type === 'income') {
+                        meta = { icon: '💰', label: 'Thu nhập' };
+                    } else if (tx.type === 'debt') {
+                        meta = { icon: '💳', label: 'Trả nợ cố định' };
+                    } else if (tx.type === 'loan_out') {
+                        meta = { icon: '↗️', label: 'Sổ Vay / Cho vay' };
+                    } else if (tx.type === 'loan_in') {
+                        meta = { icon: '↙️', label: 'Sổ Vay / Cho vay' };
+                    }
+
                     return `
-                    <div onclick="openEditTxModal('${tx.id}')" class="flex items-center justify-between p-3.5 rounded-2xl bg-surface border border-zinc-900/90 hover:border-zinc-700 cursor-pointer active:scale-[0.99] transition">
+                    <div onclick="${isEditable ? `openEditTxModal('${tx.id}')` : `switchTab('loans')`}" class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center text-lg shrink-0">${cat.icon}</div>
+                            <div style="width:40px;height:40px;border-radius:13px;background:var(--zinc-900);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${meta.icon}</div>
                             <div class="min-w-0">
-                                <p class="text-sm font-medium text-zinc-100 truncate">${tx.note || cat.name}</p>
-                                <p class="text-xs text-zinc-500">${cat.name} • ${dateShort}</p>
+                                <p class="truncate" style="font-size:14px;font-weight:500;color:var(--zinc-100);">${tx.note || meta.label}</p>
+                                <p style="font-size:11px;color:var(--zinc-500);">${meta.label} • ${formatShortDate(tx.date)}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0 ml-2">
-                            <span class="text-sm font-semibold tabular-nums ${isExp ? 'text-zinc-100' : 'text-emerald-400'}">
-                                ${isExp ? '-' : '+'}${formatVND(tx.amount)}
+                        <div class="flex items-center gap-2 shrink-0" style="margin-left:8px;">
+                            <span class="tabular-nums" style="font-size:14px;font-weight:600;color:${isPositive ? 'var(--emerald-400)' : 'var(--zinc-100)'};">
+                                ${isPositive ? '+' : '-'}${formatVND(tx.amount)}
                             </span>
-                            <button onclick="event.stopPropagation(); confirmDeleteTx('${tx.id}')" class="p-1.5 text-zinc-600 hover:text-rose-400 transition" aria-label="Xoá">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                            </button>
+                            ${isEditable ? `
+                            <button onclick="event.stopPropagation(); confirmDeleteTx('${tx.id}')" style="padding:4px;color:var(--zinc-600);" aria-label="Xoá">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>` : ''}
                         </div>
                     </div>`;
                 }).join('');
 
             return `
-                <!-- Main Balance / History Card -->
                 ${topCardHtml}
-
-                <!-- Monthly Debt Quick Alert -->
                 ${debtAlertHtml}
+                ${loanStripHtml}
 
-                <!-- Compact Spending Budget Progress -->
-                <section onclick="switchTab('plan')" class="p-4 rounded-2xl bg-surface border border-zinc-900 cursor-pointer active:scale-[0.99] transition">
-                    <div class="flex items-center justify-between text-xs mb-2">
-                        <span class="text-zinc-400 font-medium">Hạn mức sinh hoạt ${isActiveMonth ? 'tháng' : formatMonthLabel(viewingMonth)}</span>
-                        <span class="tabular-nums font-medium ${budgetPct >= 100 ? 'text-rose-400' : 'text-zinc-200'}">${formatShortVND(nonDebtExpense)} / ${formatShortVND(totalBudgetLimits)}</span>
+                <!-- Monthly Living Limit Progress -->
+                <section onclick="switchTab('plan')" class="card" style="padding:14px 16px;cursor:pointer;">
+                    <div class="flex items-center justify-between mb-2" style="font-size:12px;">
+                        <span style="color:var(--zinc-400);font-weight:500;">Hạn mức sinh hoạt ${isActiveMonth ? 'tháng' : formatMonthLabel(viewingMonth)}</span>
+                        <span class="tabular-nums" style="font-weight:600;color:${budgetPct >= 100 ? 'var(--rose-400)' : 'var(--zinc-200)'};">${formatShortVND(livingExpense)} / ${formatShortVND(totalBudgetLimits)}</span>
                     </div>
-                    <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-300 ${budgetPct >= 100 ? 'bg-rose-500' : budgetPct >= 80 ? 'bg-amber-400' : 'bg-white'}" style="width: ${budgetPct}%"></div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${budgetPct}%;background:${budgetPct >= 100 ? 'var(--rose-500)' : budgetPct >= 80 ? 'var(--amber-400)' : '#ffffff'};"></div>
                     </div>
                 </section>
 
-                <!-- Recent Transactions + Category Filter -->
+                <!-- Transactions + Filter Chips -->
                 <section>
-                    <div class="flex items-center justify-between mb-2 px-0.5">
+                    <div class="flex items-center justify-between mb-2" style="padding:0 2px;">
                         <div>
-                            <h2 class="text-sm font-semibold text-zinc-200">Giao dịch</h2>
-                            <p class="text-[11px] text-zinc-500">Chạm vào giao dịch bất kỳ để chỉnh sửa</p>
+                            <h2 style="font-size:14px;font-weight:600;color:var(--zinc-200);">Lịch sử dòng tiền</h2>
+                            <p style="font-size:11px;color:var(--zinc-500);">Chạm giao dịch chi/thu để sửa • Không gồm vay/nợ vào hạn mức</p>
                         </div>
-                        <span class="text-xs text-zinc-400 tabular-nums">
-                            ${selectedFilterCat !== 'all' ? `${formatVND(filteredTotal)} • ` : ''}${filteredTxs.length} mục
+                        <span class="tabular-nums" style="font-size:12px;color:var(--zinc-400);">
+                            ${selectedFilterCat !== 'all' ? `${filteredSum >= 0 ? '+' : ''}${formatVND(filteredSum)} • ` : ''}${filteredTxs.length} mục
                         </span>
                     </div>
 
-                    <!-- Horizontal Filter Chips -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+                    <div class="flex items-center gap-1-5 no-scrollbar" style="overflow-x:auto;padding-bottom:10px;">
                         ${filterChipsHtml}
                     </div>
 
-                    <div class="space-y-2">
+                    <div class="flex flex-col gap-2">
                         ${txListHtml}
                     </div>
                 </section>
             `;
         }
 
-        // --- TAB 2: PLAN & SAVINGS (KẾ HOẠCH CHI TIÊU & TIẾT KIỆM) ---
+        // --- TAB 2: PLAN, SAVINGS & FIXED DEBTS (KẾ HOẠCH & TRẢ NỢ) ---
         function renderPlanTab() {
             const { byCategory } = getMonthSummary(viewingMonth);
             const debtInfo = getMonthlyDebtObligation(viewingMonth);
             const balance = getCurrentBalance();
 
-            const livingCats = state.categories.filter(c => !c.isSystem);
-            const totalLivingLimit = livingCats.reduce((s, c) => s + (c.limit || 0), 0);
+            const totalLivingLimit = state.categories.reduce((s, c) => s + (c.limit || 0), 0);
             const projectedSurplus = Math.max(0, state.monthlyIncomeTarget - totalLivingLimit - debtInfo.totalRecommendedDebtThisMonth);
 
-            const catRowsHtml = livingCats.map(cat => {
+            // Savings Goal Progress (5.000.000đ Guitar Goal)
+            const goalTarget = state.savings.goalTarget || 0;
+            const goalName = state.savings.goalName || 'Mua đàn 🎸';
+            const goalPct = goalTarget > 0 ? Math.min(100, Math.round((state.savings.total / goalTarget) * 100)) : 0;
+            const goalBarHtml = goalTarget > 0 ? `
+                <div onclick="openSavingsModal()" style="margin-bottom:12px;padding:11px 12px;border-radius:16px;background:rgba(9,9,11,0.65);border:1px solid rgba(16,185,129,0.2);cursor:pointer;">
+                    <div class="flex items-center justify-between mb-1-5" style="font-size:12px;">
+                        <span style="font-weight:600;color:var(--zinc-200);">🎯 ${goalName}</span>
+                        <span class="tabular-nums" style="font-weight:700;color:var(--emerald-300);">${goalPct}% <span style="color:var(--zinc-500);font-weight:400;">/ ${formatShortVND(goalTarget)}</span></span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${goalPct}%;background:var(--emerald-400);"></div>
+                    </div>
+                </div>
+            ` : '';
+
+            // 5 Category Limits
+            const catRowsHtml = state.categories.map(cat => {
                 const spent = byCategory[cat.id] || 0;
                 const limit = cat.limit || 0;
                 const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
                 const remaining = limit - spent;
-                const barColor = pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-400' : 'bg-emerald-400';
+                const barColor = pct >= 100 ? 'var(--rose-500)' : pct >= 80 ? 'var(--amber-400)' : 'var(--emerald-400)';
 
                 return `
-                <div onclick="openCategoryModal('${cat.id}')" class="p-3.5 rounded-2xl bg-surface border border-zinc-900 hover:border-zinc-800 cursor-pointer active:scale-[0.99] transition">
+                <div onclick="openCategoryModal('${cat.id}')" class="card" style="padding:13px 14px;cursor:pointer;">
                     <div class="flex items-center justify-between mb-2">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-9 h-9 rounded-xl bg-zinc-900 flex items-center justify-center text-base">${cat.icon}</span>
+                        <div class="flex items-center gap-2-5">
+                            <span style="width:36px;height:36px;border-radius:12px;background:var(--zinc-900);display:flex;align-items:center;justify-content:center;font-size:17px;">${cat.icon}</span>
                             <div>
-                                <p class="text-sm font-medium text-white">${cat.name}</p>
-                                <p class="text-[11px] ${remaining < 0 ? 'text-rose-400' : 'text-zinc-500'} tabular-nums">
+                                <p style="font-size:14px;font-weight:600;color:#fff;">${cat.name}</p>
+                                <p class="tabular-nums" style="font-size:11px;color:${remaining < 0 ? 'var(--rose-400)' : 'var(--zinc-500)'};">
                                     ${remaining < 0 ? 'Vượt ' + formatVND(Math.abs(remaining)) : 'Còn ' + formatVND(remaining)}
                                 </p>
                             </div>
                         </div>
                         <div class="text-right tabular-nums">
-                            <p class="text-sm font-semibold text-zinc-100">${formatVND(spent)}</p>
-                            <p class="text-[11px] text-zinc-500">/ ${formatVND(limit)}</p>
+                            <p style="font-size:14px;font-weight:600;color:var(--zinc-100);">${formatVND(spent)}</p>
+                            <p style="font-size:11px;color:var(--zinc-500);">/ ${formatVND(limit)}</p>
                         </div>
                     </div>
-                    <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+                    <div class="progress-track" style="height:6px;">
+                        <div class="progress-fill" style="width:${pct}%;background:${barColor};"></div>
                     </div>
                 </div>`;
             }).join('');
 
-            const savHistoryHtml = state.savings.history.length === 0
-                ? `<p class="text-xs text-zinc-500 text-center py-3">Chưa có lịch sử tiết kiệm. Tiền dư cuối tháng sẽ tự động lưu tại đây.</p>`
-                : state.savings.history.slice(0, 5).map(h => `
-                    <div class="flex items-center justify-between py-2 border-t border-zinc-800/70 text-xs">
-                        <div>
-                            <p class="text-zinc-200">${h.note}</p>
-                            <p class="text-zinc-500 text-[11px]">${h.date.split('-').reverse().join('/')}</p>
-                        </div>
-                        <span class="font-semibold tabular-nums ${h.type === 'in' ? 'text-emerald-400' : 'text-rose-400'}">
-                            ${h.type === 'in' ? '+' : '-'}${formatVND(h.amount)}
-                        </span>
-                    </div>
-                `).join('');
-
-            return `
-                <!-- Savings Vault Card -->
-                <section class="p-4 rounded-3xl bg-gradient-to-br from-emerald-950/40 via-surface to-surface border border-emerald-500/20">
-                    <div class="flex items-start justify-between mb-3">
-                        <div>
-                            <p class="text-xs font-medium text-emerald-400">Quỹ Tiết Kiệm Riêng</p>
-                            <p class="text-2xl font-bold text-white tabular-nums mt-0.5">${formatVND(state.savings.total)}</p>
-                        </div>
-                        <button onclick="openSavingsModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium active:scale-95 transition">
-                            Nạp / Rút
-                        </button>
-                    </div>
-                    <div class="flex items-center justify-between text-xs bg-zinc-950/50 rounded-xl px-3 py-2 mb-3">
-                        <span class="text-zinc-400">Dư hiện tại (sẽ chuyển cuối tháng):</span>
-                        <span class="font-semibold text-emerald-300 tabular-nums">${formatVND(Math.max(0, balance))}</span>
-                    </div>
-                    <button onclick="triggerCloseMonthConfirm()" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium text-zinc-200 transition">
-                        Chốt tháng ngay & Chuyển dư vào Tiết kiệm
-                    </button>
-                    <div class="mt-3">${savHistoryHtml}</div>
-                </section>
-
-                <!-- Monthly Budget Blueprint (3.000.000đ Allocation) -->
-                <section class="p-4 rounded-2xl bg-surface border border-zinc-900">
-                    <div class="flex items-center justify-between mb-2.5">
-                        <h3 class="text-sm font-semibold text-white">Kế hoạch phân bổ tháng (3tr)</h3>
-                        <span class="text-[11px] text-zinc-400">Tự động tính</span>
-                    </div>
-                    <div class="space-y-2 text-xs">
-                        <div class="flex justify-between">
-                            <span class="text-zinc-400">1. Hạn mức sinh hoạt (${livingCats.length} mục)</span>
-                            <span class="font-medium text-zinc-200 tabular-nums">${formatVND(totalLivingLimit)}</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-zinc-400">2. Dự kiến trả nợ tháng này</span>
-                            <span class="font-medium text-rose-400 tabular-nums">${formatVND(debtInfo.totalRecommendedDebtThisMonth)}</span>
-                        </div>
-                        <div class="flex justify-between pt-2 border-t border-zinc-800">
-                            <span class="text-zinc-300 font-medium">3. Dự kiến dư bỏ Tiết kiệm</span>
-                            <span class="font-semibold text-emerald-400 tabular-nums">${formatVND(projectedSurplus)}</span>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Category Limits List -->
-                <section>
-                    <div class="flex items-center justify-between mb-2.5 px-0.5">
-                        <div>
-                            <h2 class="text-sm font-semibold text-zinc-200">Hạn mức từng danh mục</h2>
-                            <p class="text-[11px] text-zinc-500">Chạm vào mục bất kỳ để sửa hạn mức</p>
-                        </div>
-                        <button onclick="openCategoryModal()" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-medium text-white active:scale-95 transition">
-                            + Thêm mục
-                        </button>
-                    </div>
-                    <div class="space-y-2.5">
-                        ${catRowsHtml}
-                    </div>
-                </section>
-            `;
-        }
-
-        // --- TAB 3: DEBTS (LỘ TRÌNH TRẢ NỢ) ---
-        function renderDebtsTab() {
-            const totalRem = getTotalRemainingDebt();
+            // Fixed Debts Section (4-Month Installment + Tet Debt)
+            const totalRemDebt = getTotalRemainingDebt();
             const d4m = state.debts.find(d => d.id === 'debt_4m');
             const dTet = state.debts.find(d => d.id === 'debt_tet');
-
             const d4mTotal = d4m.installments.reduce((s, i) => s + i.amount, 0);
             const d4mPaid = d4m.installments.filter(i => i.paid).reduce((s, i) => s + i.amount, 0);
             const d4mPct = Math.round((d4mPaid / d4mTotal) * 100);
-
             const tetRem = Math.max(0, dTet.totalAmount - dTet.paidAmount);
             const tetPct = Math.round((dTet.paidAmount / dTet.totalAmount) * 100);
 
             const installmentsHtml = d4m.installments.map(inst => {
                 const isCurrent = inst.monthKey === state.activeMonth;
                 return `
-                <div class="flex items-center justify-between p-3 rounded-2xl ${inst.paid ? 'bg-zinc-950/60 border border-zinc-900' : isCurrent ? 'bg-zinc-900 border border-rose-500/30' : 'bg-zinc-900/60 border border-zinc-800/60'}">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:16px;background:${inst.paid ? 'rgba(9,9,11,0.6)' : 'var(--zinc-900)'};border:1px solid ${isCurrent && !inst.paid ? 'rgba(244,63,94,0.35)' : 'var(--zinc-800)'};">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm font-medium ${inst.paid ? 'text-zinc-500 line-through' : 'text-white'}">${inst.label}</span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-zinc-800 text-zinc-400">${formatMonthLabel(inst.monthKey)}</span>
-                            ${isCurrent && !inst.paid ? '<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-400 font-medium">Tháng này</span>' : ''}
+                        <div class="flex items-center gap-1-5">
+                            <span style="font-size:13px;font-weight:600;color:${inst.paid ? 'var(--zinc-500)' : '#fff'};text-decoration:${inst.paid ? 'line-through' : 'none'};">${inst.label}</span>
+                            <span style="font-size:10px;padding:2px 6px;border-radius:6px;background:var(--zinc-800);color:var(--zinc-400);">${formatMonthLabel(inst.monthKey)}</span>
                         </div>
-                        <p class="text-sm font-semibold tabular-nums mt-0.5 ${inst.paid ? 'text-zinc-500' : 'text-zinc-100'}">${formatVND(inst.amount)}</p>
+                        <p class="tabular-nums" style="font-size:13px;font-weight:600;margin-top:2px;color:${inst.paid ? 'var(--zinc-500)' : 'var(--zinc-100)'};">${formatVND(inst.amount)}</p>
                     </div>
                     ${inst.paid
-                        ? `<button onclick="undoInstallment('${inst.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-medium">✓ Đã trả</button>`
-                        : `<button onclick="payInstallment('${inst.id}')" class="px-3.5 py-2 rounded-xl bg-white text-zinc-950 text-xs font-semibold active:scale-95 transition">Đã trả kỳ này</button>`
+                        ? `<button onclick="undoInstallment('${inst.id}')" style="padding:6px 11px;border-radius:11px;background:rgba(16,185,129,0.14);color:var(--emerald-400);font-size:12px;font-weight:600;">✓ Đã trả</button>`
+                        : `<button onclick="payInstallment('${inst.id}')" style="padding:8px 12px;border-radius:11px;background:#fff;color:#09090b;font-size:12px;font-weight:600;">Đã trả kỳ này</button>`
                     }
                 </div>`;
             }).join('');
 
             return `
-                <!-- Total Debt Summary -->
-                <section class="p-5 rounded-3xl bg-gradient-to-b from-zinc-900 to-surface border border-zinc-800/80">
-                    <p class="text-xs font-medium text-zinc-400 mb-1">Tổng dư nợ còn lại</p>
-                    <p class="text-3xl font-bold tabular-nums ${totalRem === 0 ? 'text-emerald-400' : 'text-white'}">
-                        ${totalRem === 0 ? '0đ 🎉 Sạch nợ!' : formatVND(totalRem)}
-                    </p>
-                    <p class="text-xs text-zinc-500 mt-2">Khi bấm <strong class="text-zinc-300">Trả nợ</strong>, ứng dụng tự động ghi chi tiêu và trừ trực tiếp vào số dư tháng hiện tại.</p>
+                <!-- Savings Vault & Guitar Goal Card -->
+                <section class="card-savings">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <p style="font-size:12px;font-weight:600;color:var(--emerald-400);">Quỹ Tiết Kiệm Riêng</p>
+                            <p class="tabular-nums" style="font-size:26px;font-weight:700;color:#fff;margin-top:2px;">${formatVND(state.savings.total)}</p>
+                        </div>
+                        <button onclick="openSavingsModal()" style="padding:7px 12px;border-radius:12px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.32);color:var(--emerald-300);font-size:12px;font-weight:600;">
+                            Nạp / Rút
+                        </button>
+                    </div>
+                    ${goalBarHtml}
+                    <div class="flex items-center justify-between mb-3" style="font-size:12px;background:rgba(9,9,11,0.55);border-radius:12px;padding:9px 12px;">
+                        <span style="color:var(--zinc-400);">Dư tháng này (tự chuyển cuối tháng):</span>
+                        <span class="tabular-nums" style="font-weight:600;color:var(--emerald-300);">${formatVND(Math.max(0, balance))}</span>
+                    </div>
+                    <button onclick="triggerCloseMonthConfirm()" style="width:100%;padding:10px;border-radius:12px;background:var(--zinc-900);border:1px solid var(--zinc-800);font-size:12px;font-weight:600;color:var(--zinc-200);">
+                        Chốt tháng ngay & Chuyển dư vào Tiết kiệm
+                    </button>
                 </section>
 
-                <!-- Debt 1: 4-Month Installment -->
-                <section class="p-4 rounded-3xl bg-surface border border-zinc-900 space-y-3">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <h3 class="text-sm font-semibold text-white">${d4m.name}</h3>
-                            <p class="text-xs text-zinc-400">${d4m.note} • Tổng ${formatVND(d4mTotal)}</p>
+                <!-- Monthly Allocation Blueprint (3.500.000đ) -->
+                <section class="card">
+                    <div class="flex items-center justify-between mb-2-5">
+                        <h3 style="font-size:14px;font-weight:600;color:#fff;">Phân bổ thu nhập (3,5tr/tháng)</h3>
+                        <span style="font-size:11px;color:var(--zinc-500);">Tham chiếu</span>
+                    </div>
+                    <div class="flex flex-col gap-2" style="font-size:12px;">
+                        <div class="flex justify-between">
+                            <span style="color:var(--zinc-400);">1. Hạn mức sinh hoạt (${state.categories.length} mục)</span>
+                            <span class="tabular-nums" style="font-weight:600;color:var(--zinc-200);">${formatVND(totalLivingLimit)}</span>
                         </div>
-                        <span class="text-xs font-semibold text-emerald-400 tabular-nums">${d4mPct}%</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
-                        <div class="h-full bg-emerald-400 rounded-full transition-all" style="width: ${d4mPct}%"></div>
-                    </div>
-                    <div class="space-y-2 pt-1">
-                        ${installmentsHtml}
+                        <div class="flex justify-between">
+                            <span style="color:var(--zinc-400);">2. Dự kiến trả nợ cố định tháng này</span>
+                            <span class="tabular-nums" style="font-weight:600;color:var(--rose-400);">${formatVND(debtInfo.totalRecommendedDebtThisMonth)}</span>
+                        </div>
+                        <div class="flex justify-between" style="padding-top:8px;border-top:1px solid var(--zinc-800);">
+                            <span style="color:var(--zinc-200);font-weight:600;">3. Dự kiến dư bỏ Quỹ Tiết Kiệm</span>
+                            <span class="tabular-nums" style="font-weight:700;color:var(--emerald-400);">${formatVND(projectedSurplus)}</span>
+                        </div>
                     </div>
                 </section>
 
-                <!-- Debt 2: Tet Debt (1.200.000đ) -->
-                <section class="p-4 rounded-3xl bg-surface border border-zinc-900 space-y-3">
-                    <div class="flex items-start justify-between">
+                <!-- 5 Living Expense Categories -->
+                <section>
+                    <div class="flex items-center justify-between mb-2-5" style="padding:0 2px;">
                         <div>
-                            <h3 class="text-sm font-semibold text-white">${dTet.name}</h3>
-                            <p class="text-xs text-zinc-400">${dTet.note}</p>
+                            <h2 style="font-size:14px;font-weight:600;color:var(--zinc-200);">Hạn mức chi tiêu sinh hoạt</h2>
+                            <p style="font-size:11px;color:var(--zinc-500);">Chạm vào mục bất kỳ để sửa hạn mức</p>
                         </div>
-                        <span class="text-xs font-semibold text-amber-400 tabular-nums">${tetPct}%</span>
+                        <button onclick="openCategoryModal()" class="btn-secondary">+ Thêm mục</button>
                     </div>
-                    <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
-                        <div class="h-full bg-amber-400 rounded-full transition-all" style="width: ${tetPct}%"></div>
+                    <div class="flex flex-col gap-2-5">
+                        ${catRowsHtml}
                     </div>
-                    <div class="flex items-center justify-between text-xs pt-1">
+                </section>
+
+                <!-- 2 Fixed Debts Section -->
+                <section class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between" style="padding:4px 2px 0;">
                         <div>
-                            <span class="text-zinc-500">Đã trả: </span>
-                            <span class="text-zinc-200 font-medium tabular-nums">${formatVND(dTet.paidAmount)}</span>
+                            <h2 style="font-size:14px;font-weight:600;color:var(--zinc-200);">2 Khoản nợ cố định</h2>
+                            <p style="font-size:11px;color:var(--zinc-500);">Trừ thẳng vào số dư, không tính vào hạn mức 1.329k</p>
                         </div>
-                        <div>
-                            <span class="text-zinc-500">Còn lại: </span>
-                            <span class="text-rose-400 font-semibold tabular-nums">${formatVND(tetRem)}</span>
+                        <span class="tabular-nums" style="font-size:12px;font-weight:600;color:${totalRemDebt === 0 ? 'var(--emerald-400)' : 'var(--rose-400)'};">
+                            Còn ${formatVND(totalRemDebt)}
+                        </span>
+                    </div>
+
+                    <!-- Fixed Debt 1: 4-Month Installment -->
+                    <div class="card flex flex-col gap-3">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 style="font-size:14px;font-weight:600;color:#fff;">${d4m.name}</h3>
+                                <p style="font-size:12px;color:var(--zinc-400);">Tổng ${formatVND(d4mTotal)} • ${d4m.note}</p>
+                            </div>
+                            <span class="tabular-nums" style="font-size:12px;font-weight:700;color:var(--emerald-400);">${d4mPct}%</span>
+                        </div>
+                        <div class="progress-track" style="height:6px;">
+                            <div class="progress-fill" style="width:${d4mPct}%;background:var(--emerald-400);"></div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            ${installmentsHtml}
                         </div>
                     </div>
-                    ${tetRem > 0
-                        ? `<button onclick="openFlexDebtModal()" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-semibold active:scale-[0.98] transition">Trả 1 phần / Trả hết</button>`
-                        : `<div class="py-2 text-center rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-medium">✓ Đã hoàn thành khoản nợ này</div>`
-                    }
+
+                    <!-- Fixed Debt 2: Tet Debt 1.200.000đ -->
+                    <div class="card flex flex-col gap-3">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 style="font-size:14px;font-weight:600;color:#fff;">${dTet.name}</h3>
+                                <p style="font-size:12px;color:var(--zinc-400);">Tổng ${formatVND(dTet.totalAmount)} • Trả dứt hoặc từng phần</p>
+                            </div>
+                            <span class="tabular-nums" style="font-size:12px;font-weight:700;color:var(--amber-400);">${tetPct}%</span>
+                        </div>
+                        <div class="progress-track" style="height:6px;">
+                            <div class="progress-fill" style="width:${tetPct}%;background:var(--amber-400);"></div>
+                        </div>
+                        <div class="flex items-center justify-between" style="font-size:12px;">
+                            <div>
+                                <span style="color:var(--zinc-500);">Đã trả: </span>
+                                <strong class="tabular-nums" style="color:var(--zinc-200);">${formatVND(dTet.paidAmount)}</strong>
+                            </div>
+                            <div>
+                                <span style="color:var(--zinc-500);">Còn lại: </span>
+                                <strong class="tabular-nums" style="color:var(--rose-400);">${formatVND(tetRem)}</strong>
+                            </div>
+                        </div>
+                        ${tetRem > 0
+                            ? `<button onclick="openFlexDebtModal()" class="btn-primary" style="padding:11px;font-size:13px;">Trả dứt điểm / Trả từng phần</button>`
+                            : `<div style="padding:9px;text-align:center;border-radius:12px;background:rgba(16,185,129,0.14);color:var(--emerald-400);font-size:12px;font-weight:600;">✓ Đã hoàn thành nợ Tết</div>`
+                        }
+                    </div>
                 </section>
             `;
         }
 
-        // --- TAB 4: STATS (BIỂU ĐỒ TUẦN / THÁNG) ---
+        // --- TAB 3: DEDICATED LOAN / LEND LEDGER (SỔ VAY / CHO VAY) ---
+        function renderLoansTab() {
+            const { totalLentActive, totalBorrowedActive } = getLoansSummary();
+            const activeList = state.loans.filter(l => l.status === 'active').sort((a, b) => b.createdAt - a.createdAt);
+            const settledList = state.loans.filter(l => l.status === 'settled').sort((a, b) => (b.settledAt || 0) - (a.settledAt || 0));
+            const shownList = loanFilterStatus === 'active' ? activeList : settledList;
+
+            const listHtml = shownList.length === 0
+                ? `<div class="card text-center" style="padding:36px 16px;">
+                        <p style="font-size:26px;margin-bottom:6px;">🤝</p>
+                        <p style="font-size:13px;color:var(--zinc-400);">
+                            ${loanFilterStatus === 'active' ? 'Không có khoản vay / cho vay nào đang theo dõi' : 'Chưa có khoản nào đã hoàn tất'}
+                        </p>
+                        <p style="font-size:11px;color:var(--zinc-500);margin-top:4px;">Bấm nút <strong style="color:var(--zinc-300);">+ Cho vay / Đi vay</strong> ở trên hoặc nút <strong style="color:var(--zinc-300);">+</strong> góc dưới</p>
+                   </div>`
+                : shownList.map(item => {
+                    const isLend = item.direction === 'lend';
+                    const isSettled = item.status === 'settled';
+                    const badgeBg = isLend ? 'rgba(56,189,248,0.14)' : 'rgba(251,191,36,0.14)';
+                    const badgeColor = isLend ? 'var(--sky-400)' : 'var(--amber-400)';
+                    const badgeText = isLend ? 'Cho vay' : 'Đi vay';
+
+                    return `
+                    <div class="card" style="padding:14px 15px;">
+                        <div class="flex items-start justify-between gap-2 mb-2-5">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span style="padding:2px 8px;border-radius:999px;background:${badgeBg};color:${badgeColor};font-size:11px;font-weight:600;">${badgeText}</span>
+                                    <span style="font-size:11px;color:var(--zinc-500);">${formatShortDate(item.date)}</span>
+                                </div>
+                                <p class="truncate" style="font-size:15px;font-weight:600;color:#fff;">${item.person}</p>
+                                ${item.note ? `<p style="font-size:12px;color:var(--zinc-400);margin-top:2px;">📝 ${item.note}</p>` : ''}
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="tabular-nums" style="font-size:16px;font-weight:700;color:${isSettled ? 'var(--zinc-400)' : badgeColor};">
+                                    ${formatVND(item.amount)}
+                                </p>
+                                ${isSettled ? `<p style="font-size:11px;color:var(--emerald-400);margin-top:2px;">✓ ${isLend ? 'Thu hồi' : 'Đã trả'} ${formatShortDate(item.settledDate)}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2" style="padding-top:10px;border-top:1px solid var(--zinc-800);">
+                            ${!isSettled
+                                ? `<button onclick="settleLoanItem('${item.id}')" style="flex:1;padding:9px 12px;border-radius:12px;background:${isLend ? 'var(--emerald-400)' : '#ffffff'};color:#09090b;font-size:12px;font-weight:700;">
+                                    ${isLend ? '✓ Đã thu hồi (+Số dư)' : '✓ Đã trả (-Số dư)'}
+                                   </button>`
+                                : `<button onclick="undoSettleLoanItem('${item.id}')" style="flex:1;padding:8px 12px;border-radius:12px;background:var(--zinc-900);border:1px solid var(--zinc-800);color:var(--zinc-300);font-size:12px;font-weight:500;">
+                                    Hoàn tác về Đang theo dõi
+                                   </button>`
+                            }
+                            <button onclick="confirmDeleteLoanItem('${item.id}')" style="padding:9px 12px;border-radius:12px;background:rgba(244,63,94,0.12);color:var(--rose-400);font-size:12px;font-weight:600;">
+                                Xoá
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('');
+
+            return `
+                <!-- 2 Summary Cards: Total Lent & Total Borrowed -->
+                <section class="grid-2">
+                    <div class="card" style="padding:14px;border-color:rgba(56,189,248,0.25);">
+                        <p style="font-size:11px;font-weight:500;color:var(--sky-400);margin-bottom:4px;">Tổng đang cho vay</p>
+                        <p class="tabular-nums" style="font-size:20px;font-weight:700;color:#fff;">${formatVND(totalLentActive)}</p>
+                        <p style="font-size:10px;color:var(--zinc-500);margin-top:3px;">Tiền người khác nợ mình</p>
+                    </div>
+                    <div class="card" style="padding:14px;border-color:rgba(251,191,36,0.25);">
+                        <p style="font-size:11px;font-weight:500;color:var(--amber-400);margin-bottom:4px;">Tổng đang đi vay</p>
+                        <p class="tabular-nums" style="font-size:20px;font-weight:700;color:#fff;">${formatVND(totalBorrowedActive)}</p>
+                        <p style="font-size:10px;color:var(--zinc-500);margin-top:3px;">Tiền mình vay người khác</p>
+                    </div>
+                </section>
+
+                <!-- Quick Add Buttons -->
+                <div class="grid-2">
+                    <button onclick="openLoanModal('lend')" style="padding:11px;border-radius:14px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.3);color:var(--sky-400);font-size:13px;font-weight:600;">
+                        + Ghi Cho vay
+                    </button>
+                    <button onclick="openLoanModal('borrow')" style="padding:11px;border-radius:14px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.3);color:var(--amber-400);font-size:13px;font-weight:600;">
+                        + Ghi Đi vay
+                    </button>
+                </div>
+
+                <!-- Status Filter Segment -->
+                <div class="segment-wrap">
+                    <button onclick="setLoanFilterStatus('active')" class="segment-btn ${loanFilterStatus === 'active' ? 'active' : ''}">
+                        Đang theo dõi (${activeList.length})
+                    </button>
+                    <button onclick="setLoanFilterStatus('settled')" class="segment-btn ${loanFilterStatus === 'settled' ? 'active' : ''}">
+                        Đã hoàn tất (${settledList.length})
+                    </button>
+                </div>
+
+                <!-- Info Note -->
+                <p style="font-size:11px;color:var(--zinc-500);padding:0 2px;">
+                    Các khoản này tự động cộng/trừ <strong style="color:var(--zinc-300);">Số dư hiện tại</strong> nhưng <strong style="color:var(--zinc-300);">không tính vào hạn mức 1.329.000đ/tháng</strong>.
+                </p>
+
+                <!-- Loan Cards List -->
+                <section class="flex flex-col gap-2-5">
+                    ${listHtml}
+                </section>
+            `;
+        }
+
+        function setLoanFilterStatus(status) {
+            loanFilterStatus = status;
+            renderCurrentTab();
+        }
+
+        // --- TAB 4: STATS (BIỂU ĐỒ TUẦN / THÁNG - CHỈ TÍNH CHI TIÊU SINH HOẠT) ---
         function renderStatsTab() {
+            // Strictly filter type === 'expense' (excludes debts, loans, lends)
             const expenses = state.transactions.filter(t => t.type === 'expense');
             const now = new Date();
 
-            // Build Bar Chart Data (Week: last 7 days | Month: 4-5 weeks of activeMonth)
             let bars = [];
             let periodTotal = 0;
             let periodTitle = '';
@@ -1117,7 +1733,6 @@
                 filteredExpenses = monthExps;
                 periodTotal = monthExps.reduce((s, t) => s + t.amount, 0);
 
-                // Group into 4 weekly buckets of the selected month
                 const [y, m] = viewingMonth.split('-').map(Number);
                 const daysInMonth = new Date(y, m, 0).getDate();
                 const ranges = [
@@ -1139,16 +1754,16 @@
 
             const maxVal = Math.max(1, ...bars.map(b => b.value));
             const barsHtml = bars.map(b => {
-                const heightPct = Math.max(4, Math.round((b.value / maxVal) * 100));
+                const heightPct = Math.max(6, Math.round((b.value / maxVal) * 100));
                 return `
-                <div class="flex-1 flex flex-col items-center gap-1.5">
-                    <span class="text-[10px] text-zinc-400 tabular-nums h-4">${b.value > 0 ? formatShortVND(b.value) : ''}</span>
-                    <div class="w-full h-32 flex items-end justify-center px-1">
-                        <div class="w-full max-w-[32px] rounded-t-xl transition-all duration-300 ${b.value > 0 ? 'bg-white' : 'bg-zinc-800/80'}" style="height: ${b.value > 0 ? heightPct : 6}%"></div>
+                <div class="flex-1 flex flex-col items-center gap-1-5">
+                    <span class="tabular-nums" style="font-size:10px;color:var(--zinc-400);height:14px;">${b.value > 0 ? formatShortVND(b.value) : ''}</span>
+                    <div style="width:100%;height:124px;display:flex;align-items:flex-end;justify-content:center;padding:0 4px;">
+                        <div style="width:100%;max-width:32px;border-radius:10px 10px 4px 4px;transition:height 0.3s ease;background:${b.value > 0 ? '#ffffff' : 'var(--zinc-800)'};height:${b.value > 0 ? heightPct : 6}%;"></div>
                     </div>
                     <div class="text-center">
-                        <p class="text-[11px] font-medium text-zinc-300">${b.label}</p>
-                        <p class="text-[9px] text-zinc-500">${b.sub}</p>
+                        <p style="font-size:11px;font-weight:600;color:var(--zinc-300);">${b.label}</p>
+                        <p style="font-size:9px;color:var(--zinc-500);">${b.sub}</p>
                     </div>
                 </div>`;
             }).join('');
@@ -1171,7 +1786,7 @@
                 donutCircles = catEntries.map(entry => {
                     const pct = entry.amount / periodTotal;
                     const dash = pct * circumference;
-                    const circle = `<circle cx="55" cy="55" r="${radius}" fill="transparent" stroke="${entry.cat.color || '#a1a1aa'}" stroke-width="13" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offsetAcc}" stroke-linecap="butt"></circle>`;
+                    const circle = `<circle cx="55" cy="55" r="${radius}" fill="transparent" stroke="${entry.cat.color || '#a1a1aa'}" stroke-width="13" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offsetAcc}"></circle>`;
                     offsetAcc += dash;
                     return circle;
                 }).join('');
@@ -1180,54 +1795,52 @@
             }
 
             const breakdownRows = catEntries.length === 0
-                ? `<p class="text-xs text-zinc-500 text-center py-4">Chưa có khoản chi nào trong khoảng thời gian này</p>`
+                ? `<p class="text-center" style="font-size:12px;color:var(--zinc-500);padding:16px 0;">Chưa có khoản chi sinh hoạt nào trong khoảng thời gian này</p>`
                 : catEntries.map(e => {
                     const pct = Math.round((e.amount / periodTotal) * 100);
                     return `
-                    <div class="flex items-center justify-between py-2 border-b border-zinc-900 last:border-0">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${e.cat.color || '#a1a1aa'}"></span>
-                            <span class="text-base">${e.cat.icon}</span>
-                            <span class="text-sm text-zinc-200">${e.cat.name}</span>
+                    <div class="flex items-center justify-between" style="padding:10px 0;border-bottom:1px solid var(--zinc-900);">
+                        <div class="flex items-center gap-2-5">
+                            <span style="width:10px;height:10px;border-radius:999px;background:${e.cat.color || '#a1a1aa'};flex-shrink:0;"></span>
+                            <span style="font-size:16px;">${e.cat.icon}</span>
+                            <span style="font-size:13px;color:var(--zinc-200);">${e.cat.name}</span>
                         </div>
                         <div class="text-right tabular-nums">
-                            <span class="text-sm font-semibold text-white">${formatVND(e.amount)}</span>
-                            <span class="text-xs text-zinc-500 ml-1.5">${pct}%</span>
+                            <span style="font-size:13px;font-weight:600;color:#fff;">${formatVND(e.amount)}</span>
+                            <span style="font-size:11px;color:var(--zinc-500);margin-left:6px;">${pct}%</span>
                         </div>
                     </div>`;
                 }).join('');
 
             return `
-                <!-- Period Switcher -->
-                <div class="grid grid-cols-2 gap-1.5 p-1 bg-surface border border-zinc-900 rounded-2xl">
-                    <button onclick="setStatsPeriod('week')" class="py-2 rounded-xl text-xs font-semibold transition ${statsPeriod === 'week' ? 'bg-white text-zinc-950' : 'text-zinc-400'}">Theo Tuần</button>
-                    <button onclick="setStatsPeriod('month')" class="py-2 rounded-xl text-xs font-semibold transition ${statsPeriod === 'month' ? 'bg-white text-zinc-950' : 'text-zinc-400'}">Theo Tháng</button>
+                <div class="segment-wrap">
+                    <button onclick="setStatsPeriod('week')" class="segment-btn ${statsPeriod === 'week' ? 'active' : ''}">Theo Tuần</button>
+                    <button onclick="setStatsPeriod('month')" class="segment-btn ${statsPeriod === 'month' ? 'active' : ''}">Theo Tháng</button>
                 </div>
 
-                <!-- Bar Chart Card -->
-                <section class="p-4 rounded-3xl bg-surface border border-zinc-900">
-                    <div class="flex items-baseline justify-between mb-4">
-                        <div>
-                            <p class="text-xs text-zinc-400">Tổng chi (${periodTitle})</p>
-                            <p class="text-2xl font-bold text-white tabular-nums mt-0.5">${formatVND(periodTotal)}</p>
-                        </div>
+                <!-- Bar Chart -->
+                <section class="card">
+                    <div class="mb-4">
+                        <p style="font-size:12px;color:var(--zinc-400);">Chi tiêu sinh hoạt (${periodTitle})</p>
+                        <p class="tabular-nums" style="font-size:24px;font-weight:700;color:#fff;margin-top:2px;">${formatVND(periodTotal)}</p>
+                        <p style="font-size:10px;color:var(--zinc-500);margin-top:2px;">Đã loại trừ các khoản trả nợ và vay / cho vay</p>
                     </div>
-                    <div class="flex items-end justify-between gap-1 pt-2">
+                    <div class="flex items-end justify-between gap-1">
                         ${barsHtml}
                     </div>
                 </section>
 
                 <!-- Donut + Category Breakdown -->
-                <section class="p-4 rounded-3xl bg-surface border border-zinc-900">
-                    <h3 class="text-sm font-semibold text-white mb-4">Tỷ trọng theo danh mục</h3>
+                <section class="card">
+                    <h3 style="font-size:14px;font-weight:600;color:#fff;margin-bottom:16px;">Tỷ trọng theo danh mục</h3>
                     <div class="flex items-center justify-center mb-4">
-                        <div class="relative w-32 h-32">
-                            <svg viewBox="0 0 110 110" class="w-full h-full -rotate-90">
+                        <div style="position:relative;width:128px;height:128px;">
+                            <svg viewBox="0 0 110 110" style="width:100%;height:100%;transform:rotate(-90deg);">
                                 ${donutCircles}
                             </svg>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                <span class="text-[10px] text-zinc-500">Tổng chi</span>
-                                <span class="text-xs font-bold text-white tabular-nums">${formatShortVND(periodTotal)}</span>
+                            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                                <span style="font-size:10px;color:var(--zinc-500);">Tổng chi</span>
+                                <span class="tabular-nums" style="font-size:12px;font-weight:700;color:#fff;">${formatShortVND(periodTotal)}</span>
                             </div>
                         </div>
                     </div>
@@ -1244,25 +1857,24 @@
         }
 
         /* ==========================================================================
-           4. INTERACTIONS: QUICK ADD, BALANCE, DEBTS, CATEGORIES, SAVINGS
+           4. MODAL HELPERS & TRANSACTIONS CRUD
            ========================================================================== */
         function openModal(id) {
             const modal = document.getElementById(id);
             modal.classList.remove('hidden');
             requestAnimationFrame(() => {
-                modal.querySelector('.sheet-backdrop')?.classList.remove('opacity-0');
-                modal.querySelector('.sheet-panel')?.classList.remove('translate-y-full');
+                modal.querySelector('.sheet-backdrop')?.classList.add('show');
+                modal.querySelector('.sheet-panel')?.classList.add('show');
             });
         }
 
         function closeModal(id) {
             const modal = document.getElementById(id);
-            modal.querySelector('.sheet-backdrop')?.classList.add('opacity-0');
-            modal.querySelector('.sheet-panel')?.classList.add('translate-y-full');
-            setTimeout(() => modal.classList.add('hidden'), 260);
+            modal.querySelector('.sheet-backdrop')?.classList.remove('show');
+            modal.querySelector('.sheet-panel')?.classList.remove('show');
+            setTimeout(() => modal.classList.add('hidden'), 240);
         }
 
-        // --- Quick Add / Edit Transaction ---
         function openAddTxModal() {
             editingTxId = null;
             txType = 'expense';
@@ -1270,28 +1882,33 @@
             document.getElementById('tx-modal-title').textContent = 'Thêm giao dịch mới';
             document.getElementById('tx-submit-btn').textContent = 'Lưu giao dịch';
             document.getElementById('btn-delete-tx-modal').classList.add('hidden');
+            document.getElementById('btn-shortcut-loan').classList.remove('hidden');
             document.getElementById('tx-amount').value = '';
             document.getElementById('tx-note').value = '';
             document.getElementById('tx-date').value = viewingMonth === state.activeMonth ? getTodayStr() : `${viewingMonth}-01`;
-            const firstLivingCat = state.categories.find(c => !c.isSystem);
-            selectedCategoryId = firstLivingCat ? firstLivingCat.id : 'other';
+            selectedCategoryId = state.categories[0] ? state.categories[0].id : 'shared';
 
             renderTxModalUI();
             openModal('modal-add-tx');
-            setTimeout(() => document.getElementById('tx-amount').focus(), 280);
+            setTimeout(() => document.getElementById('tx-amount').focus(), 260);
+        }
+
+        function switchToLoanModalFromTx() {
+            closeModal('modal-add-tx');
+            setTimeout(() => openLoanModal('lend'), 250);
         }
 
         function openEditTxModal(txId) {
             const tx = state.transactions.find(t => t.id === txId);
-            if (!tx) return;
+            if (!tx || (tx.type !== 'expense' && tx.type !== 'income')) return;
 
             editingTxId = tx.id;
             txType = tx.type;
             document.getElementById('tx-modal-title').textContent = 'Chỉnh sửa giao dịch';
             document.getElementById('tx-submit-btn').textContent = 'Cập nhật giao dịch';
             document.getElementById('btn-delete-tx-modal').classList.remove('hidden');
+            document.getElementById('btn-shortcut-loan').classList.add('hidden');
 
-            // Keep x1000 ON if amount is cleanly divisible by 1000, otherwise OFF for exact odd numbers
             if (tx.amount >= 1000 && tx.amount % 1000 === 0) {
                 useKMultiplier = true;
                 document.getElementById('tx-amount').value = tx.amount / 1000;
@@ -1300,7 +1917,7 @@
                 document.getElementById('tx-amount').value = tx.amount;
             }
 
-            selectedCategoryId = tx.type === 'expense' ? tx.categoryId : 'cafe';
+            selectedCategoryId = tx.type === 'expense' ? tx.categoryId : (state.categories[0]?.id || 'shared');
             document.getElementById('tx-note').value = tx.note || '';
             document.getElementById('tx-date').value = tx.date;
 
@@ -1312,7 +1929,7 @@
             if (!editingTxId) return;
             const idToDelete = editingTxId;
             closeModal('modal-add-tx');
-            setTimeout(() => confirmDeleteTx(idToDelete), 260);
+            setTimeout(() => confirmDeleteTx(idToDelete), 250);
         }
 
         function setTxType(type) {
@@ -1323,7 +1940,6 @@
         function toggleKMultiplier() {
             useKMultiplier = !useKMultiplier;
             renderTxModalUI();
-            updateAmountPreview();
         }
 
         function setQuickAmount(kVal) {
@@ -1339,27 +1955,37 @@
         }
 
         function renderTxModalUI() {
-            // Type buttons
             const btnExp = document.getElementById('tx-type-expense');
             const btnInc = document.getElementById('tx-type-income');
-            btnExp.className = `py-2 rounded-xl text-sm font-medium transition ${txType === 'expense' ? 'bg-zinc-800 text-white' : 'text-zinc-500'}`;
-            btnInc.className = `py-2 rounded-xl text-sm font-medium transition ${txType === 'income' ? 'bg-emerald-500/20 text-emerald-400' : 'text-zinc-500'}`;
+            btnExp.className = `segment-btn ${txType === 'expense' ? 'active' : ''}`;
+            btnInc.className = 'segment-btn';
+            if (txType === 'income') {
+                btnInc.style.background = 'rgba(16,185,129,0.2)';
+                btnInc.style.color = 'var(--emerald-400)';
+                btnInc.style.fontWeight = '600';
+            } else {
+                btnInc.style.background = '';
+                btnInc.style.color = '';
+                btnInc.style.fontWeight = '';
+            }
 
-            // x1000 Toggle UI
             const btnK = document.getElementById('btn-toggle-k');
             const kDot = document.getElementById('k-dot');
             const suffix = document.getElementById('tx-unit-suffix');
             if (useKMultiplier) {
-                btnK.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition';
-                kDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                btnK.style.border = '1px solid rgba(16,185,129,0.4)';
+                btnK.style.background = 'rgba(16,185,129,0.14)';
+                btnK.style.color = 'var(--emerald-300)';
+                kDot.style.background = 'var(--emerald-400)';
                 suffix.textContent = '.000 đ';
             } else {
-                btnK.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-zinc-700 bg-zinc-900 text-zinc-400 transition';
-                kDot.className = 'w-2 h-2 rounded-full bg-zinc-600';
+                btnK.style.border = '1px solid var(--zinc-700)';
+                btnK.style.background = 'var(--zinc-900)';
+                btnK.style.color = 'var(--zinc-400)';
+                kDot.style.background = 'var(--zinc-600)';
                 suffix.textContent = 'đ';
             }
 
-            // Category Grid
             const catSection = document.getElementById('tx-category-section');
             catSection.classList.toggle('hidden', txType !== 'expense');
             if (txType === 'expense') {
@@ -1367,9 +1993,9 @@
                 grid.innerHTML = state.categories.map(c => {
                     const active = c.id === selectedCategoryId;
                     return `
-                    <button type="button" onclick="selectTxCategory('${c.id}')" class="flex flex-col items-center gap-1 p-2.5 rounded-2xl border transition active:scale-95 ${active ? 'bg-zinc-800 border-white text-white' : 'bg-zinc-900/70 border-zinc-800/80 text-zinc-400'}">
-                        <span class="text-xl">${c.icon}</span>
-                        <span class="text-[11px] font-medium truncate w-full text-center">${c.name}</span>
+                    <button type="button" onclick="selectTxCategory('${c.id}')" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:16px;background:${active ? 'var(--zinc-800)' : 'rgba(24,24,27,0.75)'};border:1px solid ${active ? '#ffffff' : 'var(--zinc-800)'};color:${active ? '#ffffff' : 'var(--zinc-400)'};">
+                        <span style="font-size:20px;">${c.icon}</span>
+                        <span class="truncate w-full text-center" style="font-size:11px;font-weight:500;">${c.name}</span>
                     </button>`;
                 }).join('');
             }
@@ -1439,11 +2065,224 @@
             });
         }
 
-        // --- Edit Balance ---
+        /* ==========================================================================
+           5. DEDICATED LOAN / LEND LEDGER ACTIONS
+           ========================================================================== */
+        function openLoanModal(dir = 'lend') {
+            loanDirection = dir;
+            loanUseK = true;
+            document.getElementById('loan-person').value = '';
+            document.getElementById('loan-amount').value = '';
+            document.getElementById('loan-note').value = '';
+            document.getElementById('loan-date').value = getTodayStr();
+            renderLoanModalUI();
+            openModal('modal-loan');
+            setTimeout(() => document.getElementById('loan-person').focus(), 260);
+        }
+
+        function setLoanDirection(dir) {
+            loanDirection = dir;
+            renderLoanModalUI();
+        }
+
+        function toggleLoanKMultiplier() {
+            loanUseK = !loanUseK;
+            renderLoanModalUI();
+        }
+
+        function setQuickLoanAmount(kVal) {
+            const inp = document.getElementById('loan-amount');
+            inp.value = loanUseK ? kVal : kVal * 1000;
+            updateLoanAmountPreview();
+        }
+
+        function updateLoanAmountPreview() {
+            const raw = parseFloat(document.getElementById('loan-amount').value) || 0;
+            const actual = loanUseK ? Math.round(raw * 1000) : Math.round(raw);
+            document.getElementById('loan-amount-preview').textContent = `Thực tế: ${formatVND(actual)}`;
+        }
+
+        function renderLoanModalUI() {
+            const btnLend = document.getElementById('loan-dir-lend');
+            const btnBorrow = document.getElementById('loan-dir-borrow');
+            const hint = document.getElementById('loan-impact-hint');
+
+            btnLend.className = 'segment-btn';
+            btnBorrow.className = 'segment-btn';
+            btnLend.style.cssText = '';
+            btnBorrow.style.cssText = '';
+
+            if (loanDirection === 'lend') {
+                btnLend.style.background = 'rgba(56,189,248,0.2)';
+                btnLend.style.color = 'var(--sky-400)';
+                btnLend.style.fontWeight = '600';
+                hint.style.background = 'rgba(56,189,248,0.1)';
+                hint.style.border = '1px solid rgba(56,189,248,0.25)';
+                hint.style.color = 'var(--sky-400)';
+                hint.textContent = '↗️ Cho vay: Tự động TRỪ số tiền này khỏi Số dư hiện tại (không tính vào hạn mức chi tiêu).';
+            } else {
+                btnBorrow.style.background = 'rgba(251,191,36,0.2)';
+                btnBorrow.style.color = 'var(--amber-400)';
+                btnBorrow.style.fontWeight = '600';
+                hint.style.background = 'rgba(251,191,36,0.1)';
+                hint.style.border = '1px solid rgba(251,191,36,0.25)';
+                hint.style.color = 'var(--amber-400)';
+                hint.textContent = '↙️ Đi vay: Tự động CỘNG số tiền này vào Số dư hiện tại (không tính vào thu nhập).';
+            }
+
+            const btnK = document.getElementById('btn-loan-toggle-k');
+            const kDot = document.getElementById('loan-k-dot');
+            const suffix = document.getElementById('loan-unit-suffix');
+            if (loanUseK) {
+                btnK.style.border = '1px solid rgba(16,185,129,0.4)';
+                btnK.style.background = 'rgba(16,185,129,0.14)';
+                btnK.style.color = 'var(--emerald-300)';
+                kDot.style.background = 'var(--emerald-400)';
+                suffix.textContent = '.000 đ';
+            } else {
+                btnK.style.border = '1px solid var(--zinc-700)';
+                btnK.style.background = 'var(--zinc-900)';
+                btnK.style.color = 'var(--zinc-400)';
+                kDot.style.background = 'var(--zinc-600)';
+                suffix.textContent = 'đ';
+            }
+            updateLoanAmountPreview();
+        }
+
+        function saveLoanRecord() {
+            const person = document.getElementById('loan-person').value.trim();
+            const raw = parseFloat(document.getElementById('loan-amount').value);
+            const note = document.getElementById('loan-note').value.trim();
+            const date = document.getElementById('loan-date').value || getTodayStr();
+
+            if (!person) {
+                showToast('Vui lòng nhập tên người vay / cho vay');
+                return;
+            }
+            if (!raw || raw <= 0) {
+                showToast('Vui lòng nhập số tiền hợp lệ');
+                return;
+            }
+
+            const amount = loanUseK ? Math.round(raw * 1000) : Math.round(raw);
+            const isLend = loanDirection === 'lend';
+            const txId = 'tx_loan_' + Date.now();
+            const loanId = 'loan_' + Date.now();
+
+            state.loans.unshift({
+                id: loanId,
+                direction: loanDirection,
+                person,
+                amount,
+                date,
+                note,
+                status: 'active',
+                settledDate: null,
+                openTxId: txId,
+                settleTxId: null,
+                createdAt: Date.now()
+            });
+
+            // Record cashflow impact in active month without touching living expenses
+            state.transactions.unshift({
+                id: txId,
+                type: isLend ? 'loan_out' : 'loan_in',
+                amount,
+                categoryId: 'loans',
+                note: `${isLend ? 'Cho vay' : 'Đi vay'}: ${person}${note ? ' (' + note + ')' : ''}`,
+                date,
+                month: state.activeMonth,
+                createdAt: Date.now()
+            });
+
+            loanFilterStatus = 'active';
+            saveState();
+            closeModal('modal-loan');
+            renderCurrentTab();
+            showToast(`Đã ghi ${isLend ? 'cho vay' : 'đi vay'} ${person} (${formatVND(amount)})`);
+        }
+
+        function settleLoanItem(loanId) {
+            const item = state.loans.find(l => l.id === loanId);
+            if (!item || item.status === 'settled') return;
+            const isLend = item.direction === 'lend';
+
+            openConfirm(
+                isLend ? `Đã thu hồi từ ${item.person}?` : `Đã trả nợ cho ${item.person}?`,
+                isLend
+                    ? `Hệ thống sẽ tự động CỘNG lại ${formatVND(item.amount)} vào Số dư hiện tại.`
+                    : `Hệ thống sẽ tự động TRỪ ${formatVND(item.amount)} khỏi Số dư hiện tại.`,
+                () => {
+                    const settleTxId = 'tx_loan_settle_' + Date.now();
+                    const today = getTodayStr();
+                    item.status = 'settled';
+                    item.settledDate = today;
+                    item.settledAt = Date.now();
+                    item.settleTxId = settleTxId;
+
+                    state.transactions.unshift({
+                        id: settleTxId,
+                        type: isLend ? 'loan_in' : 'loan_out',
+                        amount: item.amount,
+                        categoryId: 'loans',
+                        note: `${isLend ? 'Thu hồi tiền cho vay' : 'Trả tiền đi vay'}: ${item.person}`,
+                        date: today,
+                        month: state.activeMonth,
+                        createdAt: Date.now()
+                    });
+
+                    saveState();
+                    renderCurrentTab();
+                    showToast(isLend ? `Đã thu hồi +${formatVND(item.amount)}` : `Đã trả -${formatVND(item.amount)}`);
+                }
+            );
+        }
+
+        function undoSettleLoanItem(loanId) {
+            const item = state.loans.find(l => l.id === loanId);
+            if (!item || item.status !== 'settled') return;
+
+            openConfirm(
+                'Hoàn tác trạng thái?',
+                `Khoản của ${item.person} (${formatVND(item.amount)}) sẽ quay lại mục Đang theo dõi và hoàn tác giao dịch tất toán.`,
+                () => {
+                    if (item.settleTxId) {
+                        state.transactions = state.transactions.filter(t => t.id !== item.settleTxId);
+                    }
+                    item.status = 'active';
+                    item.settledDate = null;
+                    item.settleTxId = null;
+                    saveState();
+                    renderCurrentTab();
+                    showToast('Đã hoàn tác về Đang theo dõi');
+                }
+            );
+        }
+
+        function confirmDeleteLoanItem(loanId) {
+            const item = state.loans.find(l => l.id === loanId);
+            if (!item) return;
+
+            openConfirm(
+                `Xoá khoản của ${item.person}?`,
+                'Khoản này và giao dịch cộng/trừ số dư liên quan sẽ bị xoá hoàn toàn.',
+                () => {
+                    state.transactions = state.transactions.filter(t => t.id !== item.openTxId && t.id !== item.settleTxId);
+                    state.loans = state.loans.filter(l => l.id !== loanId);
+                    saveState();
+                    renderCurrentTab();
+                    showToast('Đã xoá khoản khỏi sổ');
+                }
+            );
+        }
+
+        /* ==========================================================================
+           6. BALANCE, DEBTS, CATEGORIES, SAVINGS & SETTINGS
+           ========================================================================== */
         function openBalanceModal() {
             document.getElementById('input-balance').value = Math.round(getCurrentBalance());
             openModal('modal-balance');
-            setTimeout(() => document.getElementById('input-balance').focus(), 260);
+            setTimeout(() => document.getElementById('input-balance').focus(), 250);
         }
 
         function addToBalanceInput(val) {
@@ -1465,7 +2304,6 @@
             showToast('Đã cập nhật số dư: ' + formatVND(target));
         }
 
-        // --- Debt Actions ---
         function payInstallment(instId) {
             const d4m = state.debts.find(d => d.id === 'debt_4m');
             const inst = d4m.installments.find(i => i.id === instId);
@@ -1473,7 +2311,7 @@
 
             openConfirm(
                 `Xác nhận trả nợ ${inst.label}?`,
-                `Hệ thống sẽ tự động trừ ${formatVND(inst.amount)} vào số dư tháng hiện tại.`,
+                `Hệ thống sẽ trừ ${formatVND(inst.amount)} trực tiếp vào Số dư hiện tại (không tính vào hạn mức sinh hoạt 1.329k).`,
                 () => {
                     const txId = 'tx_debt_' + Date.now();
                     inst.paid = true;
@@ -1482,7 +2320,7 @@
 
                     state.transactions.unshift({
                         id: txId,
-                        type: 'expense',
+                        type: 'debt',
                         amount: inst.amount,
                         categoryId: 'debt',
                         note: `Trả góp 4 tháng (${inst.label})`,
@@ -1505,7 +2343,7 @@
 
             openConfirm(
                 `Hoàn tác kỳ trả ${inst.label}?`,
-                `Khoản ${formatVND(inst.amount)} sẽ được hoàn lại vào số dư và chuyển về trạng thái chưa trả.`,
+                `Khoản ${formatVND(inst.amount)} sẽ được hoàn lại vào Số dư hiện tại.`,
                 () => {
                     if (inst.txId) {
                         state.transactions = state.transactions.filter(t => t.id !== inst.txId);
@@ -1524,13 +2362,13 @@
             const dTet = state.debts.find(d => d.id === 'debt_tet');
             const rem = Math.max(0, dTet.totalAmount - dTet.paidAmount);
             document.getElementById('flex-modal-sub').textContent = `Còn lại: ${formatVND(rem)}`;
-            document.getElementById('input-flex-amount').value = Math.min(rem, 600000);
+            document.getElementById('input-flex-amount').value = rem;
 
             const quickBtns = document.getElementById('flex-quick-btns');
-            const opts = [300000, 600000, rem].filter((v, i, arr) => v > 0 && v <= rem && arr.indexOf(v) === i);
+            const opts = [600000, rem].filter((v, i, arr) => v > 0 && v <= rem && arr.indexOf(v) === i);
             quickBtns.innerHTML = opts.map(v => `
-                <button onclick="document.getElementById('input-flex-amount').value=${v}" class="px-3 py-1.5 rounded-xl bg-zinc-800 text-xs text-zinc-200">
-                    ${v === rem ? 'Trả hết (' + formatShortVND(v) + ')' : formatShortVND(v)}
+                <button onclick="document.getElementById('input-flex-amount').value=${v}" class="btn-secondary">
+                    ${v === rem ? 'Trả dứt (' + formatShortVND(v) + ')' : 'Trả 1 phần (' + formatShortVND(v) + ')'}
                 </button>
             `).join('');
 
@@ -1551,10 +2389,10 @@
 
             state.transactions.unshift({
                 id: txId,
-                type: 'expense',
+                type: 'debt',
                 amount,
                 categoryId: 'debt',
-                note: 'Trả nợ Tết Âm lịch',
+                note: 'Trả nợ Tết',
                 date: getTodayStr(),
                 month: state.activeMonth,
                 createdAt: Date.now()
@@ -1566,7 +2404,7 @@
             showToast(`Đã trả ${formatVND(amount)} nợ Tết`);
         }
 
-        // --- Categories CRUD ---
+        // Categories CRUD
         function openCategoryModal(catId = null) {
             const isEdit = Boolean(catId);
             document.getElementById('cat-modal-title').textContent = isEdit ? 'Chỉnh sửa danh mục' : 'Thêm danh mục mới';
@@ -1582,7 +2420,7 @@
                 document.getElementById('cat-edit-id').value = '';
                 document.getElementById('cat-name').value = '';
                 document.getElementById('cat-limit').value = 200000;
-                selectedCatIcon = '☕';
+                selectedCatIcon = '🍜';
             }
 
             renderCatIconPicker();
@@ -1592,7 +2430,7 @@
         function renderCatIconPicker() {
             const picker = document.getElementById('cat-icon-picker');
             picker.innerHTML = AVAILABLE_ICONS.map(ic => `
-                <button type="button" onclick="selectedCatIcon='${ic}'; renderCatIconPicker();" class="p-2 rounded-xl text-lg flex items-center justify-center border transition ${selectedCatIcon === ic ? 'bg-zinc-800 border-white' : 'bg-zinc-900 border-zinc-800'}">
+                <button type="button" onclick="selectedCatIcon='${ic}'; renderCatIconPicker();" style="padding:8px 0;border-radius:12px;font-size:18px;display:flex;align-items:center;justify-content:center;background:${selectedCatIcon === ic ? 'var(--zinc-800)' : 'var(--zinc-900)'};border:1px solid ${selectedCatIcon === ic ? '#ffffff' : 'var(--zinc-800)'};">
                     ${ic}
                 </button>
             `).join('');
@@ -1616,11 +2454,7 @@
                 }
             } else {
                 const color = CATEGORY_COLORS[state.categories.length % CATEGORY_COLORS.length];
-                // Insert before system 'debt' category
-                const debtIdx = state.categories.findIndex(c => c.isSystem);
-                const newCat = { id: 'cat_' + Date.now(), name, icon: selectedCatIcon, limit, color };
-                if (debtIdx >= 0) state.categories.splice(debtIdx, 0, newCat);
-                else state.categories.push(newCat);
+                state.categories.push({ id: 'cat_' + Date.now(), name, icon: selectedCatIcon, limit, color });
             }
 
             saveState();
@@ -1639,10 +2473,12 @@
             showToast('Đã xoá danh mục');
         }
 
-        // --- Savings Actions ---
+        // Savings Actions
         function openSavingsModal() {
             savingsMode = 'in';
             document.getElementById('input-savings-amount').value = '';
+            document.getElementById('input-goal-name').value = state.savings.goalName || 'Mua đàn 🎸';
+            document.getElementById('input-goal-target').value = state.savings.goalTarget !== undefined ? state.savings.goalTarget : 5000000;
             updateSavingsModeUI();
             openModal('modal-savings');
         }
@@ -1655,49 +2491,66 @@
         function updateSavingsModeUI() {
             const btnIn = document.getElementById('sav-mode-in');
             const btnOut = document.getElementById('sav-mode-out');
-            btnIn.className = `py-2 rounded-lg text-xs font-medium transition ${savingsMode === 'in' ? 'bg-emerald-500/20 text-emerald-300' : 'text-zinc-500'}`;
-            btnOut.className = `py-2 rounded-lg text-xs font-medium transition ${savingsMode === 'out' ? 'bg-zinc-800 text-white' : 'text-zinc-500'}`;
+            btnIn.className = 'segment-btn';
+            btnOut.className = 'segment-btn';
+            btnIn.style.cssText = '';
+            btnOut.style.cssText = '';
+
+            if (savingsMode === 'in') {
+                btnIn.style.background = 'rgba(16,185,129,0.2)';
+                btnIn.style.color = 'var(--emerald-300)';
+                btnIn.style.fontWeight = '600';
+            } else {
+                btnOut.classList.add('active');
+            }
         }
 
         function submitSavingsAction() {
-            const amount = parseInt(document.getElementById('input-savings-amount').value, 10);
-            if (!amount || amount <= 0) {
-                showToast('Nhập số tiền hợp lệ');
-                return;
-            }
-            if (savingsMode === 'in') {
-                state.savings.total += amount;
-                state.startingBalance -= amount; // Deduct from current balance without counting as expense
-                state.savings.history.unshift({
-                    id: 'sav_' + Date.now(),
-                    date: getTodayStr(),
-                    amount,
-                    note: 'Bỏ thêm vào Tiết kiệm',
-                    type: 'in'
-                });
-                showToast(`Đã bỏ ${formatVND(amount)} vào Tiết kiệm`);
-            } else {
-                if (amount > state.savings.total) {
-                    showToast('Số dư tiết kiệm không đủ');
-                    return;
+            const amount = parseInt(document.getElementById('input-savings-amount').value, 10) || 0;
+            const goalName = document.getElementById('input-goal-name').value.trim() || 'Mua đàn 🎸';
+            const goalTarget = Math.max(0, parseInt(document.getElementById('input-goal-target').value, 10) || 0);
+
+            state.savings.goalName = goalName;
+            state.savings.goalTarget = goalTarget;
+
+            if (amount > 0) {
+                if (savingsMode === 'in') {
+                    state.savings.total += amount;
+                    state.startingBalance -= amount;
+                    state.savings.history.unshift({
+                        id: 'sav_' + Date.now(),
+                        date: getTodayStr(),
+                        amount,
+                        note: 'Nạp thêm vào Quỹ Tiết Kiệm',
+                        type: 'in'
+                    });
+                    showToast(`Đã nạp ${formatVND(amount)} vào Quỹ Tiết Kiệm`);
+                } else {
+                    if (amount > state.savings.total) {
+                        showToast('Số dư tiết kiệm không đủ');
+                        return;
+                    }
+                    state.savings.total -= amount;
+                    state.startingBalance += amount;
+                    state.savings.history.unshift({
+                        id: 'sav_' + Date.now(),
+                        date: getTodayStr(),
+                        amount,
+                        note: 'Rút từ Quỹ Tiết Kiệm về số dư',
+                        type: 'out'
+                    });
+                    showToast(`Đã rút ${formatVND(amount)} về số dư`);
                 }
-                state.savings.total -= amount;
-                state.startingBalance += amount;
-                state.savings.history.unshift({
-                    id: 'sav_' + Date.now(),
-                    date: getTodayStr(),
-                    amount,
-                    note: 'Rút từ Tiết kiệm về số dư',
-                    type: 'out'
-                });
-                showToast(`Đã rút ${formatVND(amount)} về số dư`);
+            } else {
+                showToast('Đã cập nhật mục tiêu tiết kiệm');
             }
+
             saveState();
             closeModal('modal-savings');
             renderCurrentTab();
         }
 
-        // --- Settings, Rollover & Backup ---
+        // Settings & Backup
         function openSettingsModal() {
             openModal('modal-settings');
         }
@@ -1707,7 +2560,7 @@
             const surplus = getCurrentBalance();
             const nextMonth = addMonths(state.activeMonth, 1);
             const desc = surplus > 0
-                ? `Số dư hiện tại (${formatVND(surplus)}) sẽ được chuyển vào Quỹ Tiết Kiệm. App sẽ chuyển sang ${formatMonthLabel(nextMonth)} để bạn nhập số dư mới.`
+                ? `Số dư hiện tại (${formatVND(surplus)}) sẽ được chuyển vào Quỹ Tiết Kiệm. App chuyển sang ${formatMonthLabel(nextMonth)}.`
                 : `Số dư hiện tại không dương (${formatVND(surplus)}). App sẽ chuyển sang ${formatMonthLabel(nextMonth)}.`;
 
             openConfirm('Chốt tháng hiện tại?', desc, () => {
@@ -1751,6 +2604,7 @@
                     if (!parsed.categories || !parsed.debts || !Array.isArray(parsed.transactions)) {
                         throw new Error('Invalid format');
                     }
+                    parsed.loans = parsed.loans || [];
                     state = parsed;
                     viewingMonth = state.activeMonth;
                     selectedFilterCat = 'all';
@@ -1768,7 +2622,7 @@
 
         function triggerResetConfirm() {
             closeModal('modal-settings');
-            openConfirm('Đặt lại toàn bộ dữ liệu?', 'Mọi giao dịch hiện tại sẽ bị xoá và khôi phục về kế hoạch mặc định ban đầu.', () => {
+            openConfirm('Đặt lại dữ liệu mặc định?', 'Toàn bộ giao dịch, khoản nợ và sổ vay/cho vay sẽ khôi phục về mặc định ban đầu.', () => {
                 state = createDefaultState();
                 viewingMonth = state.activeMonth;
                 selectedFilterCat = 'all';
@@ -1779,7 +2633,7 @@
         }
 
         /* ==========================================================================
-           5. CUSTOM CONFIRM DIALOG & TOAST
+           7. DIALOG & TOAST
            ========================================================================== */
         function openConfirm(title, desc, onOk) {
             document.getElementById('confirm-title').textContent = title;
@@ -1802,18 +2656,19 @@
         function showToast(msg) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-inner').textContent = msg;
-            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('show');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('show');
             }, 2400);
         }
 
         /* ==========================================================================
-           6. INITIALIZE APP
+           8. INITIALIZE APP
            ========================================================================== */
         window.addEventListener('DOMContentLoaded', () => {
             checkAutoMonthRollover();
+            updateLoansNavBadge();
             switchTab('home');
         });
     </script>
